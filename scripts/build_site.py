@@ -1,6 +1,7 @@
 """Builds docs/data.json, docs/audio/*.mp3 and the downloadable result files."""
 import csv
 import json
+import re
 import shutil
 import subprocess
 
@@ -28,7 +29,14 @@ def main():
         "num": {m: float(r[f"cer_numnorm_{m}"]) for m in MODELS},
         "marks": {m: highlight(r["text"], r[f"pred_{m}"]) for m in MODELS},
     } for r in compare]
+    digit_refs = [r for r in compare if re.search(r"\d", r["text"])]
+    style = {m: {
+        "punct": sum(r[f"pred_{m}"].rstrip().endswith((".", "?", "!")) for r in compare),
+        "comma": sum("," in re.sub(r"(?<=\d),(?=\d)", "", r[f"pred_{m}"]) for r in compare),
+        "digits": sum(bool(re.search(r"\d", r[f"pred_{m}"])) for r in digit_refs),
+    } for m in MODELS}
     data = {
+        "style": style,
         "summary": {row["model"]: row for row in stats["summary"]},
         "ci": stats["ci"], "pairs": stats["pairs"], "categories": stats["categories"],
         "reported": REPORTED, "utts": utts,
@@ -54,6 +62,7 @@ def main():
             out.write((d / "predictions.jsonl").read_text(encoding="utf-8"))
     runs = [json.loads((d / "run.json").read_text(encoding="utf-8")) for d in sorted(RAW.iterdir())]
     (files / "runs.json").write_text(json.dumps(runs, ensure_ascii=False, indent=1), encoding="utf-8")
+    shutil.copy(ROOT / "results/features.json", files / "features.json")
     print("utterances", len(utts), "runs", len(runs))
 
 

@@ -276,28 +276,31 @@ fetch("data.json").then(r => r.json()).then(D => {
   })), "틀린 글자 수");
 
   const gb = v => (v / 1024).toFixed(1);
-  const resources = (host, caption, list) => matrix($(host),
-    list.map(([name, key, fmt, best]) => ({ label: name, values: col(key), fmt, best, bar: true })), caption);
-  resources("m-rate", "RTFx", [
-    ["GPU, 한 건씩", "rtfx_b1", v => v.toFixed(0), "max"],
-    ["GPU, 16건씩", "rtfx_b16", v => v.toFixed(0), "max"],
-    ["CPU, 한 건씩", "cpu_rtfx", v => v.toFixed(1), "max"],
-  ]);
-  resources("m-time", "초", [
-    ["3분 녹음, GPU", "long_gpu_s", v => v.toFixed(1), "min"],
-    ["3분 녹음, CPU", "long_cpu_s", v => v.toFixed(0), "min"],
-    ["발화 지연 p50", "latency_p50_s", v => v.toFixed(2), "min"],
-    ["발화 지연 p90", "latency_p90_s", v => v.toFixed(2), "min"],
-    ["모델 로드", "load_s", v => v.toFixed(1), "min"],
-  ]);
-  resources("m-res", "항목", [
-    ["GPU 메모리, 한 건씩 (GB)", "vram_peak_b1_mb", gb, "min"],
-    ["GPU 메모리, 16건씩 (GB)", "vram_peak_b16_mb", gb, "min"],
-    ["CPU RAM (GB)", "ram_peak_cpu_mb", gb, "min"],
-    ["가중치 크기 (GB)", "weights_bytes", v => (v / 1e9).toFixed(1), "min"],
-    ["전력량 (Wh / 음성 1시간)", "wh_per_audio_hour_b1", v => v.toFixed(1), "min"],
-  ]);
-
+  const GROUPS = {
+    "g-rate": [["GPU, 한 건씩", "rtfx_b1", v => v.toFixed(0)], ["GPU, 16건씩", "rtfx_b16", v => v.toFixed(0)],
+      ["CPU, 한 건씩", "cpu_rtfx", v => v.toFixed(1)]],
+    "g-long": [["GPU (RTX 4090)", "long_gpu_s", v => `${v.toFixed(1)}초`], ["CPU (8스레드)", "long_cpu_s", v => `${v.toFixed(0)}초`]],
+    "g-res": [["GPU 메모리, 한 건씩 (GB)", "vram_peak_b1_mb", gb, 1024], ["GPU 메모리, 16건씩 (GB)", "vram_peak_b16_mb", gb, 1024],
+      ["CPU RAM (GB)", "ram_peak_cpu_mb", gb, 1024], ["가중치 크기 (GB)", "weights_bytes", v => (v / 1e9).toFixed(1), 1e9],
+      ["GPU 전력량 (Wh / 음성 1시간)", "wh_per_audio_hour_b1", v => v.toFixed(1)]],
+  };
+  function barCharts() {
+    for (const [host, list] of Object.entries(GROUPS)) {
+      $(host).replaceChildren(...list.map(([title]) => el("div", {}, el("h4", { text: title }), el("div"))));
+      list.forEach(([title, key, fmt, scale = 1], i) => rows($(host).children[i].lastChild, MODELS.map(m => ({
+        label: SHORT[m], color: color(m), value: S[m][key] / scale, text: fmt(S[m][key]),
+        tip: `${NAME[m]}\n${title}: ${fmt(S[m][key])}`,
+      })), { fmt: v => +v.toFixed(1), labelWidth: 68, label: title }));
+    }
+  }
+  matrix($("m-time"), [["발화 지연 p50 (초)", "latency_p50_s", 2], ["발화 지연 p90 (초)", "latency_p90_s", 2],
+    ["발화 지연 p99 (초)", "latency_p99_s", 2], ["모델 로드 (초)", "load_s", 1]]
+    .map(([label, key, digits]) => ({ label, values: col(key), fmt: v => v.toFixed(digits), best: "min" })), "항목");
+  matrix($("t-style"), [
+    { label: "마침표로 끝난 발화 (382개 중)", values: MODELS.map(m => D.style[m].punct), fmt: v => `${v}` },
+    { label: "쉼표를 쓴 발화", values: MODELS.map(m => D.style[m].comma), fmt: v => `${v}` },
+    { label: "숫자를 숫자로 적음 (86개 중)", values: MODELS.map(m => D.style[m].digits), fmt: v => `${v}` },
+  ], "출력 습관");
   const int = v => `${v}`;
   matrix($("t-stable"), [["16건씩에서 달라짐", "n_changed_b16"], ["반복 의심", "n_repetition"], ["빈 출력", "n_empty"]]
     .map(([label, key]) => ({ label, values: col(key), fmt: int })), "항목");
@@ -308,6 +311,7 @@ fetch("data.json").then(r => r.json()).then(D => {
   ], "항목");
 
   function draw() {
+    barCharts();
     const total = key => Math.round(S.whisper_v3[key] * S.whisper_v3.n_ref_chars) -
       Math.round(S.cohere2b[key] * S.cohere2b.n_ref_chars);
     const gap = total("cer_noparen"), rest = total("cer_numnorm");

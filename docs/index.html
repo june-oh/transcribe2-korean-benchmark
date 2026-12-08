@@ -27,6 +27,7 @@
       <li><a href="#scores">채점 방식별 점수</a></li>
       <li><a href="#speed">속도</a></li>
       <li><a href="#resources">메모리와 크기</a></li>
+      <li><a href="#usage">호출 방법과 출력</a></li>
     </ul>
     <details>
       <summary>전체 목차</summary>
@@ -34,9 +35,10 @@
     <li><a href="#accuracy">정확도</a>
       <ul><li><a href="#scoring">채점 방식 (TN, ITN)</a></li><li><a href="#scores">방식별 점수</a></li><li><a href="#ci">모델별 CER 비교</a></li><li><a href="#errors">오류 유형</a></li><li><a href="#listen">발화별 출력</a></li></ul></li>
     <li><a href="#speed">속도</a>
-      <ul><li><a href="#rate">처리 속도 (RTFx)</a></li><li><a href="#time">처리 시간과 지연</a></li></ul></li>
+      <ul><li><a href="#why">측정 방식 두 가지</a></li><li><a href="#rate">짧은 발화 속도</a></li><li><a href="#time">3분 녹음 시간</a></li></ul></li>
     <li><a href="#resources">자원: 메모리, 크기, 전력</a></li>
     <li><a href="#stability">안정성과 부가 기능</a></li>
+    <li><a href="#usage">호출 방법과 출력</a></li>
     <li><a href="#method">측정 방법</a>
       <ul><li><a href="#settings">설정</a></li><li><a href="#limits">한계</a></li><li><a href="#files">원본 파일</a></li></ul></li>
       </ul>
@@ -141,21 +143,55 @@
 
   <section id="speed">
     <h2>속도</h2>
+    <p>짧은 발화를 한 건씩 처리하면 turbo가 가장 빠르고, 긴 녹음 하나를 처리하면 Nano가 가장 빠릅니다. 처리 방식이 달라서 순위가 바뀝니다.</p>
 
-        <p>처리 속도 순위는 돌리는 방식에 따라 바뀝니다. 짧은 발화를 GPU에서 한 건씩 처리하면 turbo가 가장 빠르고, 3분 녹음은 GPU와 CPU 모두 Nano가 가장 빠릅니다.</p>
+    <h3 id="why">측정 방식 두 가지</h3>
+    <div class="ways">
+      <div>
+        <h4>짧은 발화 382개</h4>
+        <p>FLEURS 발화(중앙값 12.3초)를 한 건씩 또는 16건씩 넣습니다. 음성 명령이나 짧은 클립을 많이 처리하는 상황입니다. 정확도도 이 방식으로 쟀습니다.</p>
+      </div>
+      <div>
+        <h4>3분 녹음 1개</h4>
+        <p>발화를 이어 붙인 176초 파일 하나를 넣습니다. 회의나 통화처럼 긴 파일을 받아쓰는 상황입니다. 모델이 긴 음성을 나눠 처리하는 방식이 여기서만 드러납니다. “Nano가 CPU에서 3분 녹음을 3초대에 처리했다”는 후기도 확인하려 했습니다.</p>
+      </div>
+    </div>
+    <figure class="chunks">
+      <figcaption>긴 음성을 나눠 처리하는 순서</figcaption>
+      <div class="flow"><b>Whisper</b><span class="whisper">30초 창 1</span><em>다음</em><span class="whisper">30초 창 2</span><em>다음</em><span class="whisper">…</span></div>
+      <p class="note">앞 창에서 나온 타임스탬프로 다음 창의 시작점을 정하므로 차례대로 처리합니다.</p>
+      <div class="flow"><b>Transcribe 2</b><span class="stack"><span class="cohere">조각 1</span><span class="cohere">조각 2</span><span class="cohere">…</span></span><em>이어 붙임</em></div>
+      <p class="note">35초를 넘으면 조용한 지점에서 잘라 여러 조각을 한 번에 처리한 뒤 이어 붙입니다.</p>
+    </figure>
+    <p class="note">Whisper도 pipeline의 chunk_length_s를 쓰면 조각을 묶어 처리할 수 있습니다. 이 방식은 재지 않았고, 재면 긴 녹음의 차이가 줄 수 있습니다.</p>
 
-    <h3 id="rate">처리 속도 (RTFx, 클수록 빠름)</h3>
-    <div class="scroll" id="m-rate"></div>
+    <h3 id="rate">짧은 발화: 처리 속도</h3>
+    <p class="note">RTFx는 음성 길이를 처리 시간으로 나눈 값입니다. 20이면 1시간 음성을 3분에 처리합니다. 길수록 빠릅니다.</p>
+    <ul class="legend" aria-label="범례">
+      <li><i class="swatch cohere"></i>Cohere Transcribe 2</li>
+      <li><i class="swatch whisper"></i>OpenAI Whisper</li>
+    </ul>
+    <div class="charts" id="g-rate"></div>
 
-    <h3 id="time">처리 시간 (초, 짧을수록 빠름)</h3>
-    <div class="scroll" id="m-time"></div>
-
+    <h3 id="time">3분 녹음: 처리 시간</h3>
+    <p class="note">176초 파일 하나를 처리한 시간입니다. 짧을수록 빠릅니다.</p>
+    <ul class="legend" aria-label="범례">
+      <li><i class="swatch cohere"></i>Cohere Transcribe 2</li>
+      <li><i class="swatch whisper"></i>OpenAI Whisper</li>
+    </ul>
+    <div class="charts" id="g-long"></div>
     <p class="note">GPU 속도는 3회 측정의 중앙값이고 CPU 속도는 고정한 50발화를 8스레드 float32로 1회 잰 값입니다. 전력량은 화면 출력과 함께 쓰는 GPU에서 잰 대략값입니다. Nano의 3분 녹음은 28스레드로 늘려도 4.9초였습니다. 속도는 transformers 기준이며 vLLM, faster-whisper 같은 전용 런타임을 쓰면 달라집니다. Cohere가 발표한 속도는 vLLM 기준이라 확인하지 않았습니다.</p>
+    <details><summary>발화 지연과 모델 로드 시간을 표로 보기</summary><div class="scroll" id="m-time"></div></details>
   </section>
 
   <section id="resources">
     <h2>자원: 메모리, 크기, 전력</h2>
-    <div class="scroll" id="m-res"></div>
+    <p>Nano가 메모리와 가중치를 가장 적게 씁니다. 짧을수록 적게 쓰는 것입니다.</p>
+    <ul class="legend" aria-label="범례">
+      <li><i class="swatch cohere"></i>Cohere Transcribe 2</li>
+      <li><i class="swatch whisper"></i>OpenAI Whisper</li>
+    </ul>
+    <div class="charts" id="g-res"></div>
   </section>
 
   <section id="stability">
@@ -165,6 +201,54 @@
     <div class="scroll" id="t-stable"></div>
     <h3>부가 기능</h3>
     <div class="scroll" id="t-features"></div>
+  </section>
+
+  <section id="usage">
+    <h2>호출 방법과 출력</h2>
+    <p>두 계열 모두 transformers로 몇 줄이면 호출됩니다. 아래 코드와 기능은 한국어 발화 하나로 직접 불러 확인했습니다.</p>
+
+    <h3>호출 코드</h3>
+    <h4>Transcribe 2</h4>
+    <pre><code>model_id = "CohereLabs/cohere-transcribe-2.0"
+processor = AutoProcessor.from_pretrained(model_id)
+model = AutoModelForSpeechSeq2Seq.from_pretrained(model_id, device_map="auto")
+
+inputs = processor.apply_transcription_request(audio, language="ko")
+inputs = inputs.to(model.device, dtype=model.dtype)
+tokens = model.generate(**inputs)
+text = processor.decode(tokens, skip_special_tokens=True,
+                        audio_chunk_index=inputs["audio_chunk_index"])</code></pre>
+    <h4>Whisper</h4>
+    <pre><code>pipe = pipeline("automatic-speech-recognition",
+                "openai/whisper-large-v3-turbo", device=0)
+text = pipe(audio, generate_kwargs={"language": "ko"})["text"]
+# 단어 타임스탬프: pipe(audio, return_timestamps="word", ...)</code></pre>
+    <p class="note">audio는 16 kHz 모노 배열입니다. Transcribe 2는 측정 시점에 transformers 개발 브랜치(5.28.0.dev0)와 Python 3.11 이상이 필요합니다.</p>
+
+    <h3 id="output">받아쓴 글의 모양</h3>
+    <p>같은 음성의 출력입니다. Transcribe 2는 숫자와 문장부호를 갖춘 글을 내놓고, Whisper는 Transcribe 2보다 숫자를 한글로 적거나 마침표를 빠뜨리는 일이 많습니다.</p>
+    <blockquote class="sample"><b>Transcribe 2 (2B)</b>소방 구조 대원들이 결국 오후 11시 35분까지 불을 껐다.</blockquote>
+    <blockquote class="sample"><b>Whisper large-v3</b>소방 구조대원들이 결국 오후 열한 시 삼십 오분까지 불을 껐다</blockquote>
+    <div class="scroll" id="t-style"></div>
+
+    <h3 id="features">기능 비교</h3>
+    <div class="scroll">
+      <table class="features">
+        <thead><tr><th scope="col">기능</th><th scope="col">Transcribe 2</th><th scope="col">Whisper</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">언어 자동 감지</th><td>language=None, 감지한 언어는 알려주지 않음</td><td>지원, 감지한 언어 코드 확인 가능</td></tr>
+          <tr><th scope="row">긴 음성</th><td>35초 넘으면 자동 분할</td><td>return_timestamps=True 필요</td></tr>
+          <tr><th scope="row">단어 타임스탬프</th><td>지원 (정렬 함수 한 번 더 호출)</td><td>return_timestamps="word"</td></tr>
+          <tr><th scope="row">군말 제거</th><td>transcript_mode="clean"</td><td>없음</td></tr>
+          <tr><th scope="row">용어 힌트</th><td>없음</td><td>prompt_ids</td></tr>
+          <tr><th scope="row">영어로 번역</th><td>없음</td><td>task="translate"</td></tr>
+          <tr><th scope="row">화자 구분, 실시간</th><td>없음</td><td>없음</td></tr>
+          <tr><th scope="row">지원 언어</th><td>14개</td><td>약 100개</td></tr>
+          <tr><th scope="row">라이선스</th><td>Apache 2.0</td><td>large-v3 Apache 2.0, turbo MIT</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">단어 타임스탬프는 네 모델 모두 한국어에서 동작했습니다. 이 샘플은 말소리가 1.3초에 시작하는데 첫 단어의 시작을 Transcribe 2는 1.2초, Whisper는 0.0초로 잡았습니다. 한 문장만 확인한 것이라 정확도 평가는 아닙니다.</p>
   </section>
 
   <section id="method">
@@ -195,6 +279,7 @@
     <h3 id="files">원본 파일</h3>
     <ul>
       <li><a href="files/predictions.jsonl">predictions.jsonl</a>: 모든 실행의 모델 출력 원문</li>
+      <li><a href="files/features.json">features.json</a>: 한국어 발화 하나로 부가 기능을 호출한 결과</li>
       <li><a href="files/runs.json">runs.json</a>: 실행별 설정, 장비, 속도, 메모리</li>
       <li><a href="files/summary.csv">summary.csv</a>: 모델별 요약</li>
       <li><a href="files/compare.csv">compare.csv</a>: 발화별로 네 모델 출력을 나란히</li>
@@ -219,6 +304,7 @@
     <li><a href="#speed"><span>속도</span></a></li>
     <li><a href="#resources"><span>메모리와 크기</span></a></li>
     <li><a href="#stability"><span>안정성</span></a></li>
+    <li><a href="#usage"><span>호출과 출력</span></a></li>
     <li><a href="#method"><span>측정 방법</span></a></li>
   </ol>
 </nav>
