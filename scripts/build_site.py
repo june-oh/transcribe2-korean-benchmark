@@ -35,9 +35,17 @@ def main():
         "comma": sum("," in re.sub(r"(?<=\d),(?=\d)", "", r[f"pred_{m}"]) for r in compare),
         "digits": sum(bool(re.search(r"\d", r[f"pred_{m}"])) for r in digit_refs),
     } for m in MODELS}
+    kocer = json.loads((ROOT / "results/kocer.json").read_text(encoding="utf-8"))
+    gloss = json.loads((ROOT / "results/gloss_count.json").read_text(encoding="utf-8"))
     data = {
         "style": style,
         "summary": {row["model"]: row for row in stats["summary"]},
+        "ranks": stats["ranks"],
+        "extra": {
+            "kocer": kocer["summary"]["kocer_noparen"],
+            "kocer_default": kocer["summary"]["kocer_default"],
+            "read_aloud": gloss["cer_read_aloud"],
+        },
         "ci": stats["ci"], "pairs": stats["pairs"], "categories": stats["categories"],
         "reported": REPORTED, "utts": utts,
     }
@@ -62,7 +70,8 @@ def main():
             out.write((d / "predictions.jsonl").read_text(encoding="utf-8"))
     runs = [json.loads((d / "run.json").read_text(encoding="utf-8")) for d in sorted(RAW.iterdir())]
     (files / "runs.json").write_text(json.dumps(runs, ensure_ascii=False, indent=1), encoding="utf-8")
-    shutil.copy(ROOT / "results/features.json", files / "features.json")
+    for name in ["features.json", "kocer.json", "kocer_utterance.csv", "gloss_count.json"]:
+        shutil.copy(ROOT / "results" / name, files / name)
     print("utterances", len(utts), "runs", len(runs))
 
 

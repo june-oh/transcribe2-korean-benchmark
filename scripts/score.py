@@ -262,6 +262,16 @@ def main():
                 "a_better": sum(x < y for x, y in zip(*err)), "b_better": sum(x > y for x, y in zip(*err)),
                 "tie": sum(x == y for x, y in zip(*err))})
 
+    # rank of every model in every bootstrap draw (1 = lowest error rate)
+    stats["ranks"] = {}
+    for key in {k for k, _ in boot}:
+        draws_matrix = np.stack([boot[(key, m)] for m in MODELS])
+        order = draws_matrix.argsort(0).argsort(0) + 1
+        point_order = np.array([point[(key, m)] for m in MODELS]).argsort().argsort() + 1
+        stats["ranks"]["_".join(key)] = {
+            m: [int(point_order[i]), int(np.percentile(order[i], 2.5)), int(np.percentile(order[i], 97.5))]
+            for i, m in enumerate(MODELS)}
+
     cats = collections.defaultdict(lambda: collections.Counter())
     for e in error_rows:
         cats[e["model"]][e["category"]] += e["n_errors"]

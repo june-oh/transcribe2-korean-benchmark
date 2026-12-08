@@ -1,0 +1,760 @@
+{
+ "n_utts": 382,
+ "ref_chars": 17678,
+ "latin": {
+  "n_parens": 50,
+  "n_utts": 40,
+  "n_sentences": 33,
+  "chars": 434,
+  "written_by": {
+   "cohere2b": 2,
+   "nano": 2,
+   "whisper_v3": 2,
+   "whisper_turbo": 2
+  },
+  "written_by_any": 2
+ },
+ "other": {
+  "n_parens": 21,
+  "n_utts": 20,
+  "n_sentences": 13,
+  "chars": 191,
+  "written_by": {
+   "cohere2b": 9,
+   "nano": 9,
+   "whisper_v3": 9,
+   "whisper_turbo": 9
+  },
+  "written_by_any": 9
+ },
+ "read_aloud": {
+  "n": 11,
+  "unread": 60,
+  "unread_chars": 502,
+  "split_between_models": 0
+ },
+ "cer_read_aloud": {
+  "cohere2b": 0.01332790129204982,
+  "nano": 0.020195553486206497,
+  "whisper_v3": 0.021883366313583983,
+  "whisper_turbo": 0.02601559771854266
+ },
+ "cer_read_aloud_numnorm": {
+  "cohere2b": 0.011640088464672332,
+  "nano": 0.017751134908625305,
+  "whisper_v3": 0.017285531370038413,
+  "whisper_turbo": 0.019962751716913047
+ },
+ "items": [
+  {
+   "utt_id": "10315643998667715978",
+   "sentence_id": "1826",
+   "inside": "Gibson",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "10674428304946245757",
+   "sentence_id": "1765",
+   "inside": "Asunción",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "1145601900959919741",
+   "sentence_id": "1672",
+   "inside": "원단이 수축하거나 그을릴 수 있습니다",
+   "kind": "other",
+   "cohere2b": 1,
+   "nano": 1,
+   "whisper_v3": 1,
+   "whisper_turbo": 1
+  },
+  {
+   "utt_id": "11857839904365726502",
+   "sentence_id": "1830",
+   "inside": "SWAPO",
+   "kind": "latin",
+   "cohere2b": 1,
+   "nano": 1,
+   "whisper_v3": 1,
+   "whisper_turbo": 1
+  },
+  {
+   "utt_id": "12050639697247972736",
+   "sentence_id": "1663",
+   "inside": "Cochamó Valley",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "12120768976986875668",
+   "sentence_id": "1707",
+   "inside": "SANParks",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "12195093133167599866",
+   "sentence_id": "1682",
+   "inside": "75.6 cm x 62.2 cm",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "12822450452598008094",
+   "sentence_id": "1744",
+   "inside": "Rossby number",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "12988724693829869998",
+   "sentence_id": "1822",
+   "inside": "Daru l-Badya",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "1312571734724051705",
+   "sentence_id": "1863",
+   "inside": "Deity Yoga",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "13202092354797311780",
+   "sentence_id": "1873",
+   "inside": "문화적 차이든 아니든, 희롱은 간과될 수 없다!",
+   "kind": "other",
+   "cohere2b": 1,
+   "nano": 1,
+   "whisper_v3": 1,
+   "whisper_turbo": 1
+  },
+  {
+   "utt_id": "13962545215242501803",
+   "sentence_id": "1699",
+   "inside": "Bishkek",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "14152602067612134390",
+   "sentence_id": "1814",
+   "inside": "수소 원자는 양성자 하나와 전자 하나로 구성되므로",
+   "kind": "other",
+   "cohere2b": 1,
+   "nano": 1,
+   "whisper_v3": 1,
+   "whisper_turbo": 1
+  },
+  {
+   "utt_id": "14266303603009589328",
+   "sentence_id": "1699",
+   "inside": "Bishkek",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "14474925680236221199",
+   "sentence_id": "1754",
+   "inside": "crust",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "14474925680236221199",
+   "sentence_id": "1754",
+   "inside": "maria",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "14669511338451243250",
+   "sentence_id": "1927",
+   "inside": "2006",
+   "kind": "other",
+   "cohere2b": 1,
+   "nano": 1,
+   "whisper_v3": 1,
+   "whisper_turbo": 1
+  },
+  {
+   "utt_id": "14669511338451243250",
+   "sentence_id": "1927",
+   "inside": "Continuum",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "14776300512680192741",
+   "sentence_id": "1826",
+   "inside": "Gibson",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "14945311428794587488",
+   "sentence_id": "1814",
+   "inside": "수소 원자는 양성자 하나와 전자 하나로 구성되므로",
+   "kind": "other",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "15003105624756116900",
+   "sentence_id": "1703",
+   "inside": "CEP",
+   "kind": "latin",
+   "cohere2b": 1,
+   "nano": 1,
+   "whisper_v3": 1,
+   "whisper_turbo": 1
+  },
+  {
+   "utt_id": "1501796823068650562",
+   "sentence_id": "1834",
+   "inside": "성지",
+   "kind": "other",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "15152963524414515048",
+   "sentence_id": "1670",
+   "inside": "United States Geological Survey",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "15152963524414515048",
+   "sentence_id": "1670",
+   "inside": "Glen Cushing",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "15777396327182633546",
+   "sentence_id": "1786",
+   "inside": "FTIR",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "16241259330913967656",
+   "sentence_id": "1682",
+   "inside": "75.6 cm x 62.2 cm",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "16505192608175214967",
+   "sentence_id": "1965",
+   "inside": "pohutukawa trees",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "16526339189926865488",
+   "sentence_id": "1979",
+   "inside": "GBP",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "16526339189926865488",
+   "sentence_id": "1979",
+   "inside": "FKP",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "16812273331556258203",
+   "sentence_id": "1902",
+   "inside": "Great Yarmouth",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "16812273331556258203",
+   "sentence_id": "1902",
+   "inside": "James Paget",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "16847571592376678750",
+   "sentence_id": "1967",
+   "inside": "Layton",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "17026795881617755771",
+   "sentence_id": "1728",
+   "inside": "알카리성",
+   "kind": "other",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "1737922164151034267",
+   "sentence_id": "1877",
+   "inside": "Cristina Fernandez de Kirchner",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "1737922164151034267",
+   "sentence_id": "1877",
+   "inside": "Buenos Aires",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "1737922164151034267",
+   "sentence_id": "1877",
+   "inside": "La Plata",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "17643643932679067569",
+   "sentence_id": "1773",
+   "inside": "10–60분",
+   "kind": "other",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "17739078960574373462",
+   "sentence_id": "1817",
+   "inside": "국경 자유 통행 지역: Schengen zone",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "1783497975166363096",
+   "sentence_id": "1787",
+   "inside": "blogging",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "18145026371680113136",
+   "sentence_id": "1951",
+   "inside": "Goma",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "18145026371680113136",
+   "sentence_id": "1951",
+   "inside": "Nyiragongo",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "1818455579395814690",
+   "sentence_id": "1851",
+   "inside": "rip currents",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "18372769576927296219",
+   "sentence_id": "1885",
+   "inside": "산악 여름 시간",
+   "kind": "other",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "3033385799058344733",
+   "sentence_id": "1873",
+   "inside": "문화적 차이든 아니든, 희롱은 간과될 수 없다!",
+   "kind": "other",
+   "cohere2b": 1,
+   "nano": 1,
+   "whisper_v3": 1,
+   "whisper_turbo": 1
+  },
+  {
+   "utt_id": "3271177998254354582",
+   "sentence_id": "1933",
+   "inside": "풀어놓은 애완용 고양이 포함",
+   "kind": "other",
+   "cohere2b": 1,
+   "nano": 1,
+   "whisper_v3": 1,
+   "whisper_turbo": 1
+  },
+  {
+   "utt_id": "3278951912998544564",
+   "sentence_id": "1962",
+   "inside": "pH에서 H",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "3348387209261470110",
+   "sentence_id": "1969",
+   "inside": "예시 참조",
+   "kind": "other",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "3532153482913705087",
+   "sentence_id": "1844",
+   "inside": "the crust",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "3837964435432197347",
+   "sentence_id": "1822",
+   "inside": "Daru l-Badya",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "3975158729433458798",
+   "sentence_id": "1899",
+   "inside": "Noor, 빛",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "3975158729433458798",
+   "sentence_id": "1899",
+   "inside": "Hira",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "4710308952402859011",
+   "sentence_id": "1693",
+   "inside": "wicket",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "4985994795401433710",
+   "sentence_id": "1893",
+   "inside": "50 mi",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "5225650844909568568",
+   "sentence_id": "1833",
+   "inside": "Aristotle",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "5866155994468752444",
+   "sentence_id": "1780",
+   "inside": "계몽 에너지",
+   "kind": "other",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "6244479188541007542",
+   "sentence_id": "1865",
+   "inside": "약관을 확인하세요",
+   "kind": "other",
+   "cohere2b": 1,
+   "nano": 1,
+   "whisper_v3": 1,
+   "whisper_turbo": 1
+  },
+  {
+   "utt_id": "6271140565544746922",
+   "sentence_id": "1672",
+   "inside": "원단이 수축하거나 그을릴 수 있습니다",
+   "kind": "other",
+   "cohere2b": 1,
+   "nano": 1,
+   "whisper_v3": 1,
+   "whisper_turbo": 1
+  },
+  {
+   "utt_id": "728039452978320131",
+   "sentence_id": "1851",
+   "inside": "rip currents",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "7283837699454462182",
+   "sentence_id": "1728",
+   "inside": "알카리성",
+   "kind": "other",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "7545506946444815397",
+   "sentence_id": "1983",
+   "inside": "civilis",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "7545506946444815397",
+   "sentence_id": "1983",
+   "inside": "civis",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "7545506946444815397",
+   "sentence_id": "1983",
+   "inside": "citavas",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "7941277027058153264",
+   "sentence_id": "1773",
+   "inside": "10–60분",
+   "kind": "other",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "8049230258887604294",
+   "sentence_id": "1703",
+   "inside": "CEP",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "8385866110021083375",
+   "sentence_id": "1834",
+   "inside": "성지",
+   "kind": "other",
+   "cohere2b": 1,
+   "nano": 1,
+   "whisper_v3": 1,
+   "whisper_turbo": 1
+  },
+  {
+   "utt_id": "8577719883043776862",
+   "sentence_id": "1867",
+   "inside": "carbon-dioxide",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "8654103173862557647",
+   "sentence_id": "1799",
+   "inside": "Carpanedo",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "9211385852971097630",
+   "sentence_id": "1973",
+   "inside": "항상 높음",
+   "kind": "other",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "9211385852971097630",
+   "sentence_id": "1973",
+   "inside": "드물지만 하늘이 맑을 때",
+   "kind": "other",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "9215841188177323168",
+   "sentence_id": "1786",
+   "inside": "FTIR",
+   "kind": "latin",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  },
+  {
+   "utt_id": "9406104450793293120",
+   "sentence_id": "1885",
+   "inside": "산악 여름 시간",
+   "kind": "other",
+   "cohere2b": 0,
+   "nano": 0,
+   "whisper_v3": 0,
+   "whisper_turbo": 0
+  }
+ ]
+}

@@ -636,6 +636,184 @@
  "n_sentences": 270,
  "n_utts": 382,
  "n_plain": 257,
+ "ranks": {
+  "swer_basic": {
+   "cohere2b": [
+    1,
+    1,
+    1
+   ],
+   "nano": [
+    2,
+    2,
+    3
+   ],
+   "whisper_v3": [
+    3,
+    2,
+    3
+   ],
+   "whisper_turbo": [
+    4,
+    4,
+    4
+   ]
+  },
+  "cer_plain": {
+   "cohere2b": [
+    1,
+    1,
+    1
+   ],
+   "nano": [
+    4,
+    2,
+    4
+   ],
+   "whisper_v3": [
+    2,
+    2,
+    4
+   ],
+   "whisper_turbo": [
+    3,
+    2,
+    4
+   ]
+  },
+  "cer_basic": {
+   "cohere2b": [
+    1,
+    1,
+    1
+   ],
+   "nano": [
+    2,
+    2,
+    2
+   ],
+   "whisper_v3": [
+    3,
+    3,
+    3
+   ],
+   "whisper_turbo": [
+    4,
+    4,
+    4
+   ]
+  },
+  "cer_noparen": {
+   "cohere2b": [
+    1,
+    1,
+    1
+   ],
+   "nano": [
+    2,
+    2,
+    3
+   ],
+   "whisper_v3": [
+    3,
+    2,
+    3
+   ],
+   "whisper_turbo": [
+    4,
+    4,
+    4
+   ]
+  },
+  "cer_whisper": {
+   "cohere2b": [
+    1,
+    1,
+    1
+   ],
+   "nano": [
+    2,
+    2,
+    3
+   ],
+   "whisper_v3": [
+    3,
+    2,
+    3
+   ],
+   "whisper_turbo": [
+    4,
+    4,
+    4
+   ]
+  },
+  "cer_nospace": {
+   "cohere2b": [
+    1,
+    1,
+    1
+   ],
+   "nano": [
+    2,
+    2,
+    3
+   ],
+   "whisper_v3": [
+    3,
+    2,
+    3
+   ],
+   "whisper_turbo": [
+    4,
+    4,
+    4
+   ]
+  },
+  "wer_basic": {
+   "cohere2b": [
+    1,
+    1,
+    1
+   ],
+   "nano": [
+    2,
+    2,
+    2
+   ],
+   "whisper_v3": [
+    3,
+    3,
+    3
+   ],
+   "whisper_turbo": [
+    4,
+    4,
+    4
+   ]
+  },
+  "cer_numnorm": {
+   "cohere2b": [
+    1,
+    1,
+    1
+   ],
+   "nano": [
+    3,
+    2,
+    3
+   ],
+   "whisper_v3": [
+    2,
+    2,
+    3
+   ],
+   "whisper_turbo": [
+    4,
+    4,
+    4
+   ]
+  }
+ },
  "categories": {
   "cohere2b": {
    "gloss": 443,

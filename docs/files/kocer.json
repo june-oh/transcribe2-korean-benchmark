@@ -1,0 +1,122 @@
+{
+ "version": "0.5.3",
+ "summary": {
+  "kocer_default": {
+   "cohere2b": 0.03793103448275862,
+   "nano": 0.04335782928208027,
+   "whisper_v3": 0.0425664217071792,
+   "whisper_turbo": 0.04431882419446015
+  },
+  "kocer_noparen": {
+   "cohere2b": 0.014260869565217391,
+   "nano": 0.01965217391304348,
+   "whisper_v3": 0.019304347826086955,
+   "whisper_turbo": 0.021101449275362318
+  },
+  "kocer_noparen_noletters": {
+   "cohere2b": 0.014492753623188406,
+   "nano": 0.02034782608695652,
+   "whisper_v3": 0.02052173913043478,
+   "whisper_turbo": 0.023304347826086955
+  }
+ },
+ "agreement": {
+  "cohere2b": {
+   "n_utts": 382,
+   "n_differ": 1,
+   "ours_total": 254,
+   "kocer_total": 250,
+   "examples": [
+    {
+     "ref": "그러나 전체 결핵 환자 중 XDR-TB가 있는 비율은 그리 높지 않은 듯합니다. 어느 특정 순간에 남아프리카에서 결핵에 걸린 환자가 330,000명이라고 할 때, 6,000명 정도가 XDR-TB가 있는 수준입니다.",
+     "hyp": "그러나 전체 결핵 환자 중 XDR-TB가 있는 비율은 그리 높지 않은 듯합니다. 어느 특정 순간에 남아프리카에서 결핵에 걸린 환자가 33만 명이라고 할 때, 6천 명 정도가 XDR-TB가 있는 수준입니다.",
+     "ours": 4,
+     "kocer": 0
+    }
+   ]
+  },
+  "nano": {
+   "n_utts": 382,
+   "n_differ": 2,
+   "ours_total": 356,
+   "kocer_total": 351,
+   "examples": [
+    {
+     "ref": "델 포트로가 2세트에서 먼저 어드밴티지를 얻었지만 6 대 6이 된 후 다시 타이 브레이크가 필요했다.",
+     "hyp": "델 포트로가 이 세트에서 먼저 어드밴티지를 얻었지만 6:6이 된 후 다시 타이 브레이크가 필요했다.",
+     "ours": 1,
+     "kocer": 0
+    },
+    {
+     "ref": "그러나 전체 결핵 환자 중 XDR-TB가 있는 비율은 그리 높지 않은 듯합니다. 어느 특정 순간에 남아프리카에서 결핵에 걸린 환자가 330,000명이라고 할 때, 6,000명 정도가 XDR-TB가 있는 수준입니다.",
+     "hyp": "그러나 전체 결핵 환자 중 XDR-TB가 있는 비율은 그리 높지 않은 듯합니다. 어느 특정 순간에 남아프리카에서 결핵에 걸린 환자가 33만 명이라고 할 때 6천 명 정도가 XDR-TB가 있는 수준입니다.",
+     "ours": 4,
+     "kocer": 0
+    }
+   ]
+  },
+  "whisper_v3": {
+   "n_utts": 382,
+   "n_differ": 3,
+   "ours_total": 353,
+   "kocer_total": 354,
+   "examples": [
+    {
+     "ref": "불행히도, 운전자의 행동이 100% 확실하다고 예측할 수 없기 때문에 교통 흐름을 연구하기란 어렵다.",
+     "hyp": "불행히도 운전자의 행동이 백 프로 확실하다고 예측할 수 없기 때문에 교통 흐름을 연구하기란 어렵다",
+     "ours": 0,
+     "kocer": 2
+    },
+    {
+     "ref": "불행히도, 운전자의 행동이 100% 확실하다고 예측할 수 없기 때문에 교통 흐름을 연구하기란 어렵다.",
+     "hyp": "불행히도 운전자의 행동이 백 퍼센트 확실하다고 예측할 수 없기 때문에 교통 흐름을 연구하기란 어렵다",
+     "ours": 0,
+     "kocer": 3
+    },
+    {
+     "ref": "그러나 전체 결핵 환자 중 XDR-TB가 있는 비율은 그리 높지 않은 듯합니다. 어느 특정 순간에 남아프리카에서 결핵에 걸린 환자가 330,000명이라고 할 때, 6,000명 정도가 XDR-TB가 있는 수준입니다.",
+     "hyp": "그러나 전체 결핵환자 중 XDR-TB가 있는 비율은 그리 높지 않은 듯합니다. 어느 특정 순간에 남아프리카에서 결핵에 걸린 환자가 33만 명이라고 할 때 6천 명 정도가 XDR-TB가 있는 수준입니다.",
+     "ours": 4,
+     "kocer": 0
+    }
+   ]
+  },
+  "whisper_turbo": {
+   "n_utts": 382,
+   "n_differ": 4,
+   "ours_total": 400,
+   "kocer_total": 402,
+   "examples": [
+    {
+     "ref": "불행히도, 운전자의 행동이 100% 확실하다고 예측할 수 없기 때문에 교통 흐름을 연구하기란 어렵다.",
+     "hyp": "불행히도 운전자의 행동이 백프로 확실하다고 예측할 수 없기 때문에 교통 흐름을 연구하기란 어렵다",
+     "ours": 0,
+     "kocer": 2
+    },
+    {
+     "ref": "그러나 전체 결핵 환자 중 XDR-TB가 있는 비율은 그리 높지 않은 듯합니다. 어느 특정 순간에 남아프리카에서 결핵에 걸린 환자가 330,000명이라고 할 때, 6,000명 정도가 XDR-TB가 있는 수준입니다.",
+     "hyp": "그러나 전체 결핵 환자 중 XDRTB가 있는 비율은 그리 높지 않은 듯합니다. 어느 특정 순간에 남아프리카에서 결핵에 걸린 환자가 33만 명이라고 할 때 6천 명 정도가 XDRTB가 있는 수준입니다.",
+     "ours": 4,
+     "kocer": 0
+    },
+    {
+     "ref": "지구의 강에서 바다로 쏟아져 들어가는 물의 20%는 아마존에서 흘러나온다.",
+     "hyp": "지구의 강에서 바다로 쏟아져 들어가는 물의 이십 퍼센트는 아마존에서 흘러나온다",
+     "ours": 0,
+     "kocer": 3
+    },
+    {
+     "ref": "비록 이러한 봉쇄는 지난 두 세기의 몇몇 국제 협약에 의해 일반적으로 받아들여지는 국제법을 위반하였지만, 이 전략은 중요한 군사 및 민간 물자를 차단하는 데 효과적임이 입증되었습니다.",
+     "hyp": "비록 이러한 봉쇄는 지난 2세기의 몇몇 국제협약에 의해 일반적으로 받아들일 수 있는 국제법을 위반하였지만 이 전략은 중요한 군사 및 민간 물자를 차단하는 데 효과적임은 입증되었습니다.",
+     "ours": 4,
+     "kocer": 5
+    }
+   ]
+  }
+ },
+ "pairs": {
+  "kocer_default": "CER (382 pairs, 10,000 bootstrap resamples, 95% intervals, kocer 0.5.3)\n  1. cohere2b        3.79%   rank range [1, 1]   P(1st) 1.00\n  2. whisper_v3      4.26%   rank range [2, 3]   P(1st) 0.00\n  3. nano            4.34%   rank range [2, 4]   P(1st) 0.00\n  4. whisper_turbo   4.43%   rank range [3, 4]   P(1st) 0.00\nPairwise difference (row − col, %p), 95% interval, * = differs from 0\n  cohere2b      − whisper_v3     -0.46  [-0.64, -0.29] *\n  cohere2b      − nano           -0.54  [-0.72, -0.37] *\n  cohere2b      − whisper_turbo  -0.64  [-0.82, -0.46] *\n  whisper_v3    − nano           -0.08  [-0.25, +0.10]\n  whisper_v3    − whisper_turbo  -0.18  [-0.33, -0.02] *\n  nano          − whisper_turbo  -0.10  [-0.28, +0.09]",
+  "kocer_noparen": "CER (382 pairs, 10,000 bootstrap resamples, 95% intervals, kocer 0.5.3)\n  1. cohere2b        1.43%   rank range [1, 1]   P(1st) 1.00\n  2. whisper_v3      1.93%   rank range [2, 3]   P(1st) 0.00\n  3. nano            1.97%   rank range [2, 4]   P(1st) 0.00\n  4. whisper_turbo   2.11%   rank range [3, 4]   P(1st) 0.00\nPairwise difference (row − col, %p), 95% interval, * = differs from 0\n  cohere2b      − whisper_v3     -0.50  [-0.69, -0.32] *\n  cohere2b      − nano           -0.54  [-0.72, -0.36] *\n  cohere2b      − whisper_turbo  -0.68  [-0.88, -0.49] *\n  whisper_v3    − nano           -0.03  [-0.22, +0.15]\n  whisper_v3    − whisper_turbo  -0.18  [-0.34, -0.02] *\n  nano          − whisper_turbo  -0.14  [-0.34, +0.05]",
+  "kocer_noparen_noletters": "CER (382 pairs, 10,000 bootstrap resamples, 95% intervals, kocer 0.5.3)\n  1. cohere2b        1.45%   rank range [1, 1]   P(1st) 1.00\n  2. nano            2.03%   rank range [2, 3]   P(1st) 0.00\n  3. whisper_v3      2.05%   rank range [2, 3]   P(1st) 0.00\n  4. whisper_turbo   2.33%   rank range [4, 4]   P(1st) 0.00\nPairwise difference (row − col, %p), 95% interval, * = differs from 0\n  cohere2b      − nano           -0.59  [-0.79, -0.39] *\n  cohere2b      − whisper_v3     -0.60  [-0.81, -0.40] *\n  cohere2b      − whisper_turbo  -0.88  [-1.14, -0.64] *\n  nano          − whisper_v3     -0.02  [-0.22, +0.18]\n  nano          − whisper_turbo  -0.30  [-0.53, -0.07] *\n  whisper_v3    − whisper_turbo  -0.28  [-0.50, -0.08] *"
+ }
+}

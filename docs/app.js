@@ -170,6 +170,66 @@ function whereAmI() {
   update();
 }
 
+/* Error characters per model, stacked by kind. */
+const KINDS = ["word", "particle", "number", "latin", "gloss"];
+function stacked(host, cats) {
+  const W = Math.max(host.clientWidth, 280), narrow = W < 560;
+  const left = narrow ? 68 : 140, right = 44, rowH = 36, H = MODELS.length * rowH + 24;
+  const total = m => KINDS.reduce((sum, k) => sum + cats[m][k], 0);
+  const max = niceMax(Math.max(...MODELS.map(total)));
+  const x = v => left + (v / max) * (W - left - right);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "모델별 오류 글자 수와 종류" });
+  for (let i = 0; i <= 4; i++) {
+    const v = (max / 4) * i;
+    svg.append(el("line", { class: i ? "grid" : "zero", x1: x(v), x2: x(v), y1: 0, y2: H - 20 }));
+    svg.append(el("text", { class: "muted", x: x(v), y: H - 6, "text-anchor": "middle", text: `${v}` }));
+  }
+  MODELS.forEach((m, i) => {
+    const y = i * rowH + 8;
+    svg.append(el("text", { x: 0, y: y + 14, text: narrow ? SHORT[m] : NAME[m] }));
+    let from = 0;
+    KINDS.forEach(k => {
+      const n = cats[m][k];
+      const seg = el("rect", { x: x(from) + 1, y, width: Math.max(x(from + n) - x(from) - 2, 1), height: 20, fill: `var(--c-${k})` });
+      hover(seg, `${NAME[m]}\n${CATS[k]} ${n}글자`);
+      svg.append(seg);
+      from += n;
+    });
+    svg.append(el("text", { x: x(from) + 6, y: y + 14, text: `${from}` }));
+  });
+  host.replaceChildren(svg);
+}
+
+/* CER against speed, both axes from zero. */
+const SPEEDS = [["rtfx_b1", "GPU, 한 건씩"], ["rtfx_b16", "GPU, 16건씩"], ["cpu_rtfx", "CPU, 한 건씩"]];
+let speedKey = "rtfx_b1";
+function tradeoff(host, S) {
+  const W = Math.max(host.clientWidth, 280), H = 300, L = 36, B = 36, T = 16, R = 16;
+  const xmax = niceMax(Math.max(...MODELS.map(m => S[m][speedKey])) * 1.2);
+  const ymax = niceMax(Math.max(...MODELS.map(m => S[m].cer_noparen * 100)) * 1.1);
+  const x = v => L + (v / xmax) * (W - L - R), y = v => T + (1 - v / ymax) * (H - T - B);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "CER과 처리 속도" });
+  for (let i = 0; i <= 4; i++) {
+    const vx = (xmax / 4) * i, vy = (ymax / 4) * i;
+    svg.append(el("line", { class: i ? "grid" : "zero", x1: x(vx), x2: x(vx), y1: T, y2: H - B }));
+    svg.append(el("line", { class: i ? "grid" : "zero", x1: L, x2: W - R, y1: y(vy), y2: y(vy) }));
+    svg.append(el("text", { class: "muted", x: x(vx), y: H - B + 16, "text-anchor": "middle", text: `${+vx.toFixed(1)}` }));
+    svg.append(el("text", { class: "muted", x: L - 6, y: y(vy) + 4, "text-anchor": "end", text: `${+vy.toFixed(2)}` }));
+  }
+  svg.append(el("text", { class: "muted", x: W - R, y: H - 4, "text-anchor": "end", text: "속도 RTFx" }));
+  svg.append(el("text", { class: "muted", x: 0, y: 10, text: "CER %" }));
+  MODELS.forEach(m => {
+    const px = x(S[m][speedKey]), py = y(S[m].cer_noparen * 100), flip = px > W * 0.7;
+    const g = el("g");
+    g.append(el("circle", { cx: px, cy: py, r: 12, fill: "transparent" }));
+    g.append(el("circle", { cx: px, cy: py, r: 6, fill: color(m), stroke: "var(--bg)", "stroke-width": 2 }));
+    g.append(el("text", { x: px + (flip ? -10 : 10), y: py - 6, "text-anchor": flip ? "end" : "start", text: SHORT[m] }));
+    hover(g, `${NAME[m]}\nCER ${pct(S[m].cer_noparen)}%\nRTFx ${S[m][speedKey].toFixed(1)}`);
+    svg.append(g);
+  });
+  host.replaceChildren(svg);
+}
+
 /* Say so when a table continues off screen. */
 function scrollHints() {
   document.querySelectorAll(".scroll").forEach(box => {
@@ -237,6 +297,9 @@ const RULES = [
   ["cer_nospace", "병기 포함 CER", "(Bishkek) 같은 괄호 속 영어까지 적어야 맞음"],
   ["cer_whisper", "Whisper 정규화 CER", "Whisper의 BasicTextNormalizer 후 띄어쓰기 제거"],
   ["reported", "Cohere 발표값", "모델 카드의 FLEURS 한국어, 규칙 비공개"],
+  ["read_aloud", "읽은 괄호만 남긴 CER", "네 모델이 모두 적지 않은 괄호만 지움"],
+  ["kocer", "kocer CER", "kocer 0.5.3, 괄호 속 영문 제거. 숫자와 영문 약어 읽기 인정"],
+  ["kocer_default", "kocer 기본 설정", "괄호를 지우지 않음"],
   ["cer_basic", "띄어쓰기 포함 CER", "띄어쓰기도 한 글자, 병기 포함"],
   ["swer_basic", "sWER", "정답의 띄어쓰기에 맞춘 어절 단위, 병기 포함"],
   ["wer_basic", "WER", "어절 단위, 띄어쓰기만 달라도 오류"],
@@ -256,13 +319,20 @@ fetch("data.json").then(r => r.json()).then(D => {
     const [, label, note] = RULES.find(r => r[0] === key);
     return {
       label, note, best: key === "reported" ? null : "min", primary: key === "cer_noparen",
-      values: MODELS.map(m => key === "reported" ? D.reported[m] : key === "jer" || key === "ser" ? S[m][key] * 100 : D.ci[key][m].value * 100),
+      values: MODELS.map(m => key === "reported" ? D.reported[m] : D.extra[key] ? D.extra[key][m] * 100 : key === "jer" || key === "ser" ? S[m][key] * 100 : D.ci[key][m].value * 100),
       fmt: v => v.toFixed(key === "ser" ? 1 : 2),
     };
   }), caption);
   scores("t-rules-main", ["cer_noparen", "cer_numnorm", "cer_plain"], "CER %");
-  scores("t-rules-cond", ["cer_nospace", "cer_basic", "cer_whisper", "reported"], "CER %");
+  scores("t-rules-cond", ["cer_nospace", "cer_basic", "cer_whisper", "read_aloud", "kocer", "kocer_default", "reported"], "CER %");
   scores("t-rules-unit", ["swer_basic", "wer_basic", "jer", "ser"], "오류율 %");
+
+  matrix($("t-ranks"), [["cer_noparen", "기본 CER"], ["cer_numnorm", "숫자 TN 적용"], ["cer_plain", "숫자·영어 없는 257발화"],
+    ["cer_nospace", "병기 포함"], ["cer_basic", "띄어쓰기 포함"], ["cer_whisper", "Whisper 정규화"], ["swer_basic", "sWER"], ["wer_basic", "WER"]]
+    .map(([key, label]) => ({
+      label, values: MODELS.map(m => D.ranks[key][m]), best: null,
+      fmt: ([rank, lo, hi]) => (lo === hi ? `${rank}위` : `${rank}위 (${lo}~${hi})`),
+    })), "순위");
 
   const of = metric => D.pairs.filter(p => p.metric === metric);
   const all = of("cer_noparen"), num = of("cer_numnorm"), plain = of("cer_plain");
@@ -310,8 +380,19 @@ fetch("data.json").then(r => r.json()).then(D => {
     { label: "clean에서 달라짐", values: MODELS.map(m => S[m].n_changed_clean), fmt: int },
   ], "항목");
 
+  SPEEDS.forEach(([key, label]) => {
+    const button = el("button", { type: "button", "aria-pressed": key === speedKey, text: label });
+    button.addEventListener("click", () => {
+      speedKey = key;
+      $("trade-rules").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === button));
+      tradeoff($("c-trade"), S);
+    });
+    $("trade-rules").append(button);
+  });
   function draw() {
     barCharts();
+    stacked($("c-stack"), D.categories);
+    tradeoff($("c-trade"), S);
     const total = key => Math.round(S.whisper_v3[key] * S.whisper_v3.n_ref_chars) -
       Math.round(S.cohere2b[key] * S.cohere2b.n_ref_chars);
     const gap = total("cer_noparen"), rest = total("cer_numnorm");

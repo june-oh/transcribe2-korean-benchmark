@@ -23,6 +23,10 @@ tar -xzf data/download/test.tar.gz -C data/fleurs_ko
 .venv/Scripts/python scripts/download_models.py
 bash scripts/run_all.sh               # 측정
 .venv/Scripts/python scripts/score.py       # 채점
+uv venv cache/kocer-venv && uv pip install --python cache/kocer-venv kocer==0.5.3 rapidfuzz numpy
+cache/kocer-venv/Scripts/python scripts/kocer_check.py
+.venv/Scripts/python scripts/count_gloss.py
+.venv/Scripts/python scripts/feature_check.py
 .venv/Scripts/python scripts/build_site.py  # docs/ 갱신 (ffmpeg 필요)
 
 # 다크 모드 토글과 발화 목록 (React, Astryx)
@@ -36,6 +40,9 @@ cd ui && npm ci && npm run build && cd ..
 | `scripts/bench.py` | 모델 하나, 조건 하나를 실행 |
 | `scripts/textnorm.py` | 정규화와 지표 (`test_textnorm.py`로 확인) |
 | `scripts/numnorm.py` | 숫자 표기를 무시하는 CER (`test_numnorm.py`로 확인) |
+| `scripts/kocer_check.py` | [kocer](https://pypi.org/project/kocer/) 0.5.3으로 다시 채점 (별도 환경, 파일 머리의 설명 참고) |
+| `scripts/count_gloss.py` | 정답의 괄호를 세고, 읽은 것만 남겨 채점 |
+| `scripts/feature_check.py` | 부가 기능을 한 발화로 호출 |
 | `scripts/score.py` | 점수, 신뢰구간, 오류 분류 |
 | `results/SCHEMA.md` | 결과 파일의 필드 설명 |
 | `results/design-audit.md` | 화면 감사에서 지우고 고친 항목 |
