@@ -149,6 +149,7 @@ const BOARD = {
   cer_numnorm: ["숫자 TN 적용", ["good", "good"]],
   cer_nospace: ["괄호 속 영어 포함", ["bad", "bad"]],
 };
+const BOARD_MAX = 7; // percent, from zero; shared by all rules so bars move on one scale
 const EXAMPLES = [
   ["11시 35분", "열한 시 삼십오 분"],
   ["비슈케크(Bishkek)의", "비슈케크의"],
@@ -157,16 +158,20 @@ const EXAMPLES = [
 function board(D) {
   const bars = $("board-bars"), parts = {};
   MODELS.forEach(m => {
-    const fill = el("div", { class: `fill ${family(m)}` }), out = el("output");
+    const fill = el("div", { class: `fill ${family(m)}` }), whisker = el("div", { class: "whisker" }), out = el("output");
     bars.append(el("div", { class: "score" }, el("span", { text: NAME[m].replace("Transcribe 2 (2B)", "Transcribe 2 2B") }),
-      el("div", { class: "track" }, fill), out));
-    parts[m] = { fill, out };
+      el("div", { class: "track" }, fill, whisker), out));
+    parts[m] = { fill, whisker, out };
   });
+  bars.append(el("div", { class: "score axis", "aria-hidden": "true" }, el("span"), el("div", { class: "ticks" },
+    ...Array.from({ length: BOARD_MAX + 1 }, (_, v) => el("span", { style: `left:${(v / BOARD_MAX) * 100}%`, text: `${v}` }))), el("span")));
   function show(rule) {
     MODELS.forEach(m => {
-      const value = D.ci[rule][m].value;
-      parts[m].fill.style.transform = `scaleX(${value})`;
-      parts[m].out.textContent = pct(value);
+      const c = D.ci[rule][m], at = v => (v * 100 * 100) / BOARD_MAX; // position in % of the track
+      parts[m].fill.style.transform = `scaleX(${at(c.value) / 100})`;
+      parts[m].whisker.style.left = `${at(c.ci[0])}%`;
+      parts[m].whisker.style.width = `${at(c.ci[1]) - at(c.ci[0])}%`;
+      parts[m].out.textContent = pct(c.value);
     });
     $("board-examples").replaceChildren(...EXAMPLES.map(([ref, hyp], i) => {
       const ok = BOARD[rule][1][i] === "good";
