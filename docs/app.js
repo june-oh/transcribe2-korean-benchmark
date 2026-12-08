@@ -104,7 +104,7 @@ function forest(host, items) {
 }
 
 const family = m => (m.startsWith("whisper") ? "whisper" : "cohere");
-const modelHead = m => el("th", { scope: "col", "aria-label": NAME[m] }, el("span", { class: `key ${family(m)}` }),
+const modelHead = m => el("th", { scope: "col" }, el("span", { class: `key ${family(m)}` }),
   el("span", { class: "long", text: NAME[m] }), el("span", { class: "short", text: SHORT[m] }));
 
 function table(host, head, body) {
@@ -128,11 +128,10 @@ function matrix(host, specs, caption) {
   const tb = el("tbody");
   specs.forEach(s => {
     const head = el("th", { scope: "row", text: s.label });
-    if (s.note) head.append(el("small", { text: s.note }));
     const nums = s.values.filter(v => v != null);
     const best = s.best && (s.best === "min" ? Math.min(...nums) : Math.max(...nums));
     const cells = s.values.map((v, i) => {
-      const td = el("td", { text: v == null ? "없음" : s.fmt(v) });
+      const td = el("td", { text: v == null ? s.missing || "없음" : s.fmt(v) });
       if (s.best && v === best) td.className = "best";
       if (s.bar && v != null) td.append(el("i", { class: family(MODELS[i]), style: `width:${(v / Math.max(...nums)) * 100}%` }));
       return td;
@@ -141,6 +140,21 @@ function matrix(host, specs, caption) {
   });
   t.append(tb);
   host.replaceChildren(t);
+  const notes = specs.filter(s => s.note);
+  if (notes.length) host.after(el("ul", { class: "defs" }, ...notes.map(s => el("li", {}, el("b", { text: s.label }), ` ${s.note}`))));
+}
+
+/* Say so when a table continues off screen. */
+function scrollHints() {
+  document.querySelectorAll(".scroll").forEach(box => {
+    const clipped = box.clientWidth > 0 && box.scrollWidth > box.clientWidth + 1;
+    let hint = box.previousElementSibling;
+    if (!hint || !hint.classList.contains("hint")) {
+      hint = el("p", { class: "hint", text: "표를 옆으로 밀면 나머지 열이 보입니다." });
+      box.before(hint);
+    }
+    hint.hidden = !clipped;
+  });
 }
 
 /* ---------- scoring board ---------- */
@@ -276,11 +290,17 @@ fetch("data.json").then(r => r.json()).then(D => {
   const col = key => MODELS.map(m => S[m][key]);
   board(D);
 
-  matrix($("t-rules"), RULES.map(([key, label, note]) => ({
-    label, note, best: key === "reported" ? null : "min", primary: key === "cer_noparen",
-    values: MODELS.map(m => key === "reported" ? D.reported[m] : key === "jer" || key === "ser" ? S[m][key] * 100 : D.ci[key][m].value * 100),
-    fmt: v => v.toFixed(key === "ser" ? 1 : 2),
-  })), "채점 방식, %");
+  const scores = (host, keys, caption) => matrix($(host), keys.map(key => {
+    const [, label, note] = RULES.find(r => r[0] === key);
+    return {
+      label, note, best: key === "reported" ? null : "min", primary: key === "cer_noparen",
+      values: MODELS.map(m => key === "reported" ? D.reported[m] : key === "jer" || key === "ser" ? S[m][key] * 100 : D.ci[key][m].value * 100),
+      fmt: v => v.toFixed(key === "ser" ? 1 : 2),
+    };
+  }), caption);
+  scores("t-rules-main", ["cer_noparen", "cer_numnorm", "cer_plain"], "CER %");
+  scores("t-rules-cond", ["cer_nospace", "cer_basic", "cer_whisper", "reported"], "CER %");
+  scores("t-rules-unit", ["swer_basic", "wer_basic", "jer", "ser"], "오류율 %");
 
   const of = metric => D.pairs.filter(p => p.metric === metric);
   const all = of("cer_noparen"), num = of("cer_numnorm"), plain = of("cer_plain");
@@ -294,28 +314,36 @@ fetch("data.json").then(r => r.json()).then(D => {
   })), "틀린 글자 수");
 
   const gb = v => (v / 1024).toFixed(1);
-  matrix($("m-speed"), [
-    ["GPU 속도, 한 건씩", "RTFx, 클수록 빠름", "rtfx_b1", v => v.toFixed(0), "max"],
-    ["GPU 속도, 16건씩", "RTFx", "rtfx_b16", v => v.toFixed(0), "max"],
-    ["CPU 속도", "RTFx", "cpu_rtfx", v => v.toFixed(1), "max"],
-    ["3분 녹음, GPU", "초", "long_gpu_s", v => v.toFixed(1), "min"],
-    ["3분 녹음, CPU", "초", "long_cpu_s", v => v.toFixed(0), "min"],
-    ["지연 p50 / 한 건", "초", "latency_p50_s", v => v.toFixed(2), "min"],
-    ["지연 p90", "초", "latency_p90_s", v => v.toFixed(2), "min"],
-    ["GPU 메모리, 한 건씩", "GB", "vram_peak_b1_mb", gb, "min"],
-    ["GPU 메모리, 16건씩", "GB", "vram_peak_b16_mb", gb, "min"],
-    ["CPU RAM", "GB", "ram_peak_cpu_mb", gb, "min"],
-    ["가중치 크기", "GB", "weights_bytes", v => (v / 1e9).toFixed(1), "min"],
-    ["모델 로드", "초", "load_s", v => v.toFixed(1), "min"],
-    ["GPU 전력량", "Wh / 음성 1시간", "wh_per_audio_hour_b1", v => v.toFixed(1), "min"],
-  ].map(([name, note, key, fmt, best]) => ({ label: name, note, values: col(key), fmt, best, bar: true })), "측정 항목");
+  const resources = (host, caption, list) => matrix($(host),
+    list.map(([name, key, fmt, best]) => ({ label: name, values: col(key), fmt, best, bar: true })), caption);
+  resources("m-rate", "RTFx", [
+    ["GPU, 한 건씩", "rtfx_b1", v => v.toFixed(0), "max"],
+    ["GPU, 16건씩", "rtfx_b16", v => v.toFixed(0), "max"],
+    ["CPU, 한 건씩", "cpu_rtfx", v => v.toFixed(1), "max"],
+  ]);
+  resources("m-time", "초", [
+    ["3분 녹음, GPU", "long_gpu_s", v => v.toFixed(1), "min"],
+    ["3분 녹음, CPU", "long_cpu_s", v => v.toFixed(0), "min"],
+    ["발화 지연 p50", "latency_p50_s", v => v.toFixed(2), "min"],
+    ["발화 지연 p90", "latency_p90_s", v => v.toFixed(2), "min"],
+    ["모델 로드", "load_s", v => v.toFixed(1), "min"],
+  ]);
+  resources("m-res", "항목", [
+    ["GPU 메모리, 한 건씩 (GB)", "vram_peak_b1_mb", gb, "min"],
+    ["GPU 메모리, 16건씩 (GB)", "vram_peak_b16_mb", gb, "min"],
+    ["CPU RAM (GB)", "ram_peak_cpu_mb", gb, "min"],
+    ["가중치 크기 (GB)", "weights_bytes", v => (v / 1e9).toFixed(1), "min"],
+    ["전력량 (Wh / 음성 1시간)", "wh_per_audio_hour_b1", v => v.toFixed(1), "min"],
+  ]);
 
-  table($("t-stability"), ["모델", "16건씩에서 달라짐", "언어 자동 감지 CER %", "clean CER %",
-    "clean에서 달라짐", "반복 의심", "빈 출력"],
-    MODELS.map(m => [{ model: m }, S[m].n_changed_b16,
-      S[m].cer_autolang == null ? "측정 안 함" : pct(S[m].cer_autolang),
-      S[m].cer_clean == null ? "기능 없음" : pct(S[m].cer_clean),
-      S[m].n_changed_clean ?? "기능 없음", S[m].n_repetition, S[m].n_empty]));
+  const int = v => `${v}`;
+  matrix($("t-stable"), [["16건씩에서 달라짐", "n_changed_b16"], ["반복 의심", "n_repetition"], ["빈 출력", "n_empty"]]
+    .map(([label, key]) => ({ label, values: col(key), fmt: int })), "항목");
+  matrix($("t-features"), [
+    { label: "언어 자동 감지 CER %", values: MODELS.map(m => S[m].cer_autolang), fmt: v => pct(v), missing: "측정 안 함" },
+    { label: "clean 모드 CER %", values: MODELS.map(m => S[m].cer_clean), fmt: v => pct(v) },
+    { label: "clean에서 달라짐", values: MODELS.map(m => S[m].n_changed_clean), fmt: int },
+  ], "항목");
 
   function draw() {
     const total = key => Math.round(S.whisper_v3[key] * S.whisper_v3.n_ref_chars) -
@@ -336,12 +364,18 @@ fetch("data.json").then(r => r.json()).then(D => {
     })));
   }
   draw();
+  scrollHints();
+  document.querySelectorAll("details").forEach(d => d.addEventListener("toggle", scrollHints));
+  const fab = document.querySelector(".fab");
+  fab.addEventListener("click", e => { if (e.target.closest("a")) fab.open = false; });
+  addEventListener("keydown", e => { if (e.key === "Escape") fab.open = false; });
+  addEventListener("pointerdown", e => { if (!fab.contains(e.target)) fab.open = false; });
   let width = innerWidth, timer;
   addEventListener("resize", () => {
     if (innerWidth === width) return;
     width = innerWidth;
     clearTimeout(timer);
-    timer = setTimeout(draw, 150);
+    timer = setTimeout(() => { draw(); scrollHints(); }, 150);
   });
   explorer(D);
 });
