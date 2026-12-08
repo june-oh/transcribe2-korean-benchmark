@@ -75,6 +75,8 @@
 }
 * { box-sizing: border-box; }
 html, body { overflow-x: clip; }
+/* iPhone Safari enlarges text in wide scrolling blocks unless told not to. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html { scroll-padding-top: 16px; scrollbar-color: var(--rule) var(--bg); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body {
@@ -176,6 +178,7 @@ tr.primary td, tr.primary th { background: var(--panel); }
 .chunks .legend { margin-top: 0; }
 .swatch.again { border: 1px dashed var(--whisper); background: var(--bg); }
 .codes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.codes pre, .codes pre code, .codes pre span { font-size: 13px; line-height: 1.6; }
 td code { background: var(--panel); border-radius: 4px; padding: 0 4px; font-size: 13px; }
 code, pre { font-family: var(--font-code); }
 [data-astryx-theme] { --font-family-code: var(--font-code); }
@@ -258,6 +261,7 @@ footer { margin-top: 96px; padding-block: 24px 96px; border-top: 1px solid var(-
   .score { grid-template-columns: 104px minmax(0, 1fr) 44px; gap: 8px; font-size: 13px; }
   dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
   main > section { margin-top: 64px; }
+  .codes pre, .codes pre code, .codes pre span { font-size: 12px; }
   .rail { right: 0; }
   .rail a { padding: 8px 4px; }
   .rail a::after { width: 8px; }
