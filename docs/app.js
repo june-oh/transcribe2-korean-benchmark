@@ -147,6 +147,29 @@ function matrix(host, specs, caption) {
   if (notes.length) host.after(el("ul", { class: "defs" }, ...notes.map(s => el("li", {}, el("b", { text: s.label }), ` ${s.note}`))));
 }
 
+/* Right-edge marker for the section on screen, and a way back to the top. */
+function whereAmI() {
+  const links = [...document.querySelectorAll(".rail a")];
+  const targets = links.map(a => document.querySelector(a.getAttribute("href")));
+  const totop = document.querySelector(".totop"), here = document.querySelector(".here");
+  let queued = false;
+  function update() {
+    queued = false;
+    const line = innerHeight * 0.35;
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    let current = 0;
+    targets.forEach((t, i) => { if (t.getBoundingClientRect().top <= line) current = i; });
+    if (atEnd) current = links.length - 1;
+    links.forEach((a, i) => (i === current ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current")));
+    totop.classList.toggle("shown", scrollY > innerHeight);
+    here.textContent = links[current].textContent;
+    here.classList.toggle("shown", scrollY > innerHeight);
+  }
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener("resize", update);
+  update();
+}
+
 /* Say so when a table continues off screen. */
 function scrollHints() {
   document.querySelectorAll(".scroll").forEach(box => {
@@ -312,10 +335,7 @@ CER ${pct(v.value)}%
   draw();
   scrollHints();
   document.querySelectorAll("details").forEach(d => d.addEventListener("toggle", scrollHints));
-  const fab = document.querySelector(".fab");
-  fab.addEventListener("click", e => { if (e.target.closest("a")) fab.open = false; });
-  addEventListener("keydown", e => { if (e.key === "Escape") fab.open = false; });
-  addEventListener("pointerdown", e => { if (!fab.contains(e.target)) fab.open = false; });
+  whereAmI();
   let width = innerWidth, timer;
   addEventListener("resize", () => {
     if (innerWidth === width) return;

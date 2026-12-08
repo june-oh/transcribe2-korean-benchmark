@@ -208,31 +208,25 @@
   <p>음성과 정답 문장: <a href="https://huggingface.co/datasets/google/fleurs">Google의 FLEURS 데이터셋</a> (CC BY 4.0). 음성은 MP3로 변환했습니다. 발표값: <a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0">Cohere Transcribe 2 모델 카드</a>. 이 페이지는 Cohere, OpenAI와 관련이 없습니다.</p>
   <p><a href="https://github.com/june-oh/transcribe2-korean-benchmark">코드와 재현 방법</a></p>
 </footer>
-<details class="fab">
-  <summary>목차</summary>
-  <nav aria-label="바로가기">
-    <ul>
-    <li><a href="#top">맨 위</a></li>
-      <li><a href="#ci">모델별 CER 비교</a></li>
-      <li><a href="#scores">채점 방식별 점수</a></li>
-      <li><a href="#speed">속도</a></li>
-      <li><a href="#resources">메모리와 크기</a></li>
-    </ul>
-    <details class="more">
-      <summary>전체 목차</summary>
-      <ul>
-    <li><a href="#accuracy">정확도</a>
-      <ul><li><a href="#scoring">채점 방식 (TN, ITN)</a></li><li><a href="#scores">방식별 점수</a></li><li><a href="#ci">모델별 CER 비교</a></li><li><a href="#errors">오류 유형</a></li><li><a href="#listen">발화별 출력</a></li></ul></li>
-    <li><a href="#speed">속도</a>
-      <ul><li><a href="#rate">처리 속도 (RTFx)</a></li><li><a href="#time">처리 시간과 지연</a></li></ul></li>
-    <li><a href="#resources">자원: 메모리, 크기, 전력</a></li>
-    <li><a href="#stability">안정성과 부가 기능</a></li>
-    <li><a href="#method">측정 방법</a>
-      <ul><li><a href="#settings">설정</a></li><li><a href="#limits">한계</a></li><li><a href="#files">원본 파일</a></li></ul></li>
-      </ul>
-    </details>
-  </nav>
-</details>
+<nav class="rail" aria-label="현재 위치">
+  <ol>
+    <li><a href="#top"><span>요약</span></a></li>
+    <li><a href="#scoring"><span>채점 방식</span></a></li>
+    <li><a href="#scores"><span>방식별 점수</span></a></li>
+    <li><a href="#ci"><span>모델별 CER</span></a></li>
+    <li><a href="#errors"><span>오류 유형</span></a></li>
+    <li><a href="#listen"><span>발화별 출력</span></a></li>
+    <li><a href="#speed"><span>속도</span></a></li>
+    <li><a href="#resources"><span>메모리와 크기</span></a></li>
+    <li><a href="#stability"><span>안정성</span></a></li>
+    <li><a href="#method"><span>측정 방법</span></a></li>
+  </ol>
+</nav>
+<p class="here" aria-hidden="true"></p>
+<a class="totop" href="#top">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+  맨 위로
+</a>
 <div id="ui-root"></div>
 <script src="app.js"></script>
 <script src="ui.js"></script>
