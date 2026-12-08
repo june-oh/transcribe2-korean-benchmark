@@ -57,6 +57,8 @@ len_ratio(출력/정답), compression_ratio, has_digit, has_latin, has_paren
 - noparen: nospace + 괄호 속 영문 병기(예: "(Bishkek)") 제거  ← CER 주 지표 (2026-12-09 변경: 병기가 2B 글자 오류의 60% 이상)
 - whisper: Whisper BasicTextNormalizer(괄호 내용 제거) 후 공백 제거. 발표값 비교용
 
+- numnorm: noparen + 숫자 표기 무시('30' = '삼십'). scripts/numnorm.py. 치환·삭제·삽입 구분 없이 error_rate만 기록
+
 지표
 - cer: 음절 단위. wer: 어절 단위. swer: 정답 띄어쓰기에 맞춘 뒤 WER (KsponSpeech).
 - jer: 자모 단위 (참고 지표).

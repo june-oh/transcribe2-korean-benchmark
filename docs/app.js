@@ -75,6 +75,33 @@ function rows(host, items, { max, fmt, bars = true, labelWidth = 128, label }) {
   host.replaceChildren(svg);
 }
 
+/* Before and after number normalisation, one row per model. */
+function dumbbell(host, items) {
+  const W = Math.max(host.clientWidth, 280), narrow = W < 560;
+  const left = narrow ? 0 : 150, rowH = narrow ? 46 : 32, H = items.length * rowH + 22;
+  const max = niceMax(Math.max(...items.map(d => d.before)) * 1.15);
+  const x = v => left + 6 + (v / max) * (W - left - 52);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "숫자 정규화 전후의 CER" });
+  for (let i = 0; i <= 4; i++) {
+    const v = (max / 4) * i;
+    svg.append(el("line", { class: i ? "grid" : "zero", x1: x(v), x2: x(v), y1: 0, y2: H - 20 }));
+    svg.append(el("text", { class: "muted", x: x(v), y: H - 6, "text-anchor": "middle", text: +v.toFixed(2) }));
+  }
+  items.forEach((d, i) => {
+    const y = i * rowH + (narrow ? 30 : 16);
+    const g = el("g");
+    g.append(el("text", { x: 0, y: narrow ? y - 14 : y + 4, text: d.label }));
+    g.append(el("line", { x1: x(d.after), x2: x(d.before), y1: y, y2: y, stroke: d.color, "stroke-width": 2 }));
+    g.append(el("circle", { cx: x(d.before), cy: y, r: 5, fill: "var(--bg)", stroke: d.color, "stroke-width": 2 }));
+    g.append(el("circle", { cx: x(d.after), cy: y, r: 6, fill: d.color, stroke: "var(--bg)", "stroke-width": 2 }));
+    g.append(el("text", { x: x(d.after) - 10, y: y + 4, "text-anchor": "end", text: d.after.toFixed(2) }));
+    g.append(el("text", { class: "muted", x: x(d.before) + 10, y: y + 4, text: d.before.toFixed(2) }));
+    hover(g, `${d.label}\n정규화 전 ${d.before.toFixed(2)}%\n정규화 후 ${d.after.toFixed(2)}%`);
+    svg.append(g);
+  });
+  host.replaceChildren(svg);
+}
+
 /* Paired differences around zero. */
 function forest(host, items) {
   const W = Math.max(host.clientWidth, 280), narrow = W < 560;
@@ -240,6 +267,7 @@ function explorer(D) {
 /* ---------- page ---------- */
 const RULES = {
   cer_noparen: ["CER", "이 페이지의 주 지표입니다. 음절 단위 오류율이며 정답의 (Bishkek) 같은 괄호 속 영문 병기와 문장부호, 띄어쓰기는 빼고 셉니다."],
+  cer_numnorm: ["숫자 정규화 CER", "‘30’과 ‘삼십’을 같은 것으로 셉니다. 그 밖의 조건은 주 지표와 같습니다."],
   cer_nospace: ["병기 포함 CER", "괄호 속 영문까지 받아 적어야 맞는 것으로 셉니다. 읽지 않았을 가능성이 큰 글자라 모든 모델의 값이 크게 올라갑니다."],
   cer_whisper: ["Whisper 정규화 CER", "Whisper의 BasicTextNormalizer를 쓴 뒤 띄어쓰기를 뺐습니다. 시험한 방식 중 발표값에 가장 가까웠지만 정확히 일치하지는 않습니다."],
   cer_plain: ["숫자·영어 없는 문장", "정답에 아라비아 숫자와 알파벳이 없는 257발화만 셌습니다. 표기 방식의 영향을 덜 받는 비교입니다."],
@@ -256,11 +284,11 @@ fetch("data.json").then(r => r.json()).then(D => {
   let rule = "cer_noparen";
 
   table($("t-summary"),
-    ["모델", "CER %", "병기 포함 CER %", "GPU 속도 (RTFx)", "GPU 메모리 (GB)", "3분 녹음, CPU (초)"],
+    ["모델", "CER %", "숫자 정규화 CER %", "GPU 속도 (RTFx)", "GPU 메모리 (GB)", "3분 녹음, CPU (초)"],
     (() => {
       const cols = [
         column(S, "cer_noparen", v => pct(v)),
-        column(S, "cer_nospace", v => pct(v)),
+        column(S, "cer_numnorm", v => pct(v)),
         column(S, "rtfx_b1", v => v.toFixed(0), false),
         column(S, "vram_peak_b1_mb", v => (v / 1024).toFixed(1)),
         column(S, "long_cpu_s", v => v.toFixed(0)),
@@ -288,12 +316,12 @@ fetch("data.json").then(r => r.json()).then(D => {
     b.addEventListener("click", () => { rule = key; accuracy(); });
     $("rules").append(b);
   }
-  table($("t-rules"), ["모델", "CER", "병기 포함", "Whisper식", "숫자·영어 없음", "띄어쓰기 포함", "sWER", "WER", "자모", "문장"],
+  table($("t-rules"), ["모델", "CER", "숫자 정규화", "병기 포함", "Whisper식", "숫자·영어 없음", "띄어쓰기 포함", "sWER", "WER", "자모", "문장"],
     MODELS.map(m => [{ model: m }, ...Object.keys(RULES).map(k => pct(D.ci[k][m].value)),
       pct(S[m].jer), pct(S[m].ser, 1)]));
 
   function diffs() {
-    [["cer_noparen", "c-pairs"], ["cer_plain", "c-pairs-plain"]].forEach(([metric, id]) => forest($(id),
+    [["cer_noparen", "c-pairs"], ["cer_numnorm", "c-pairs-numnorm"]].forEach(([metric, id]) => forest($(id),
       D.pairs.filter(p => p.metric === metric).map(p => ({
       label: `${SHORT[p.a]} − ${SHORT[p.b]}`,
       value: p.diff * 100, ci: p.ci.map(v => v * 100),
@@ -301,9 +329,10 @@ fetch("data.json").then(r => r.json()).then(D => {
         `발화별: 앞이 나음 ${p.a_better}, 뒤가 나음 ${p.b_better}, 같음 ${p.tie}`,
       }))));
     const range = p => `${pct(p.diff)} (${pct(p.ci[0])} ~ ${pct(p.ci[1])})`;
-    const all = D.pairs.filter(p => p.metric === "cer_noparen"), plain = D.pairs.filter(p => p.metric === "cer_plain");
-    table($("t-pairs"), ["모델 쌍", "전체, %p (95% 구간)", "숫자·영어 없음, %p (95% 구간)"],
-      all.map((p, i) => [`${SHORT[p.a]} − ${SHORT[p.b]}`, range(p), range(plain[i])]));
+    const of = m => D.pairs.filter(p => p.metric === m);
+    const all = of("cer_noparen"), num = of("cer_numnorm"), plain = of("cer_plain");
+    table($("t-pairs"), ["모델 쌍", "전체, %p (95% 구간)", "숫자 정규화 후", "숫자·영어 없는 257발화"],
+      all.map((p, i) => [`${SHORT[p.a]} − ${SHORT[p.b]}`, range(p), range(num[i]), range(plain[i])]));
   }
 
   function categories() {
@@ -356,7 +385,24 @@ fetch("data.json").then(r => r.json()).then(D => {
       S[m].cer_clean == null ? "기능 없음" : pct(S[m].cer_clean),
       S[m].n_changed_clean ?? "기능 없음", S[m].n_repetition, S[m].n_empty]));
 
-  const draw = () => { accuracy(); diffs(); categories(); speed(); };
+  function findings() {
+    dumbbell($("f-numnorm"), MODELS.map(m => ({
+      label: NAME[m], color: color(m), before: S[m].cer_noparen * 100, after: S[m].cer_numnorm * 100,
+    })));
+    const total = key => Math.round(S.whisper_v3[key] * S.whisper_v3.n_ref_chars) -
+      Math.round(S.cohere2b[key] * S.cohere2b.n_ref_chars);
+    const all = total("cer_noparen"), rest = total("cer_numnorm");
+    const particle = D.categories.whisper_v3.particle - D.categories.cohere2b.particle;
+    rows($("f-gap"), [["숫자 표기", all - rest], ["그 밖의 차이", rest], ["└ 조사·어미", particle]].map(([label, v]) => ({
+      label, color: "var(--ink-2)", value: v, text: `${v}글자`, tip: `${label}\nlarge-v3가 2B보다 더 틀린 ${v}글자`,
+    })), { fmt: v => Math.round(v), labelWidth: 100, label: "2B와 large-v3의 오류 글자 수 차이" });
+    rows($("f-cpu"), MODELS.map(m => ({
+      label: NAME[m], color: color(m), value: S[m].long_cpu_s, text: `${S[m].long_cpu_s.toFixed(0)}초`,
+      tip: `${NAME[m]}\n3분 녹음, CPU ${S[m].long_cpu_s.toFixed(1)}초`,
+    })), { fmt: v => Math.round(v), label: "3분 녹음의 CPU 처리 시간" });
+  }
+
+  const draw = () => { findings(); accuracy(); diffs(); categories(); speed(); };
   draw();
   let width = innerWidth, timer;
   addEventListener("resize", () => {

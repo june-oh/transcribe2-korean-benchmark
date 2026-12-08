@@ -10,11 +10,13 @@ import numpy as np
 from kiwipiepy import Kiwi
 from rapidfuzz.distance import Levenshtein
 
+import numnorm
 from common import MODELS, RAW, ROOT, load_rows
-from textnorm import LATIN_PAREN, PAIRS, nospace, score
+from textnorm import LATIN_PAREN, NORMS, PAIRS, nospace, score
 
 OUT = ROOT / "results"
 CATEGORIES = ["gloss", "number", "latin", "particle", "word"]
+NUMNORM = ("cer", "numnorm")  # noparen, with number notation ignored
 
 
 def read_run(model, condition):
@@ -139,6 +141,12 @@ def main():
                     "error_rate": round(errors / max(c["n_ref"], 1), 5), "exact_match": int(errors == 0),
                     "len_ratio": round(len(nospace(hyp)) / max(len(nospace(ref)), 1), 4),
                     "compression_ratio": round(compression_ratio(hyp), 3), **flags})
+            n_ref = len(NORMS["noparen"](ref))
+            errors = numnorm.errors(ref, hyp)
+            scores[NUMNORM].append({"n_ref": n_ref, "sub": errors, "del": 0, "ins": 0})
+            utter_rows.append({**utter_rows[-1], "norm": "numnorm", "metric": "cer", "n_ref": n_ref,
+                               "hits": "", "sub": "", "del": "", "ins": "",
+                               "error_rate": round(errors / n_ref, 5), "exact_match": int(errors == 0)})
             for cat, a, b, n in classify(ref, hyp):
                 error_rows.append({"model": model, "utt_id": r["utt_id"], "category": cat,
                                    "ref_piece": a, "hyp_piece": b, "n_errors": n})
@@ -181,6 +189,7 @@ def main():
                                    ("wer", "orth", "wer_orth"), ("wer", "basic", "wer"),
                                    ("swer", "basic", "swer"), ("jer", "nospace", "jer")]:
             row[name] = micro(s[(metric, norm)])
+        row["cer_numnorm"] = micro(s[NUMNORM])
         row.update({
             "n_char_errors": sum(c["sub"] + c["del"] + c["ins"] for c in main_c), "n_ref_chars": n_ref,
             "sub_rate": sum(c["sub"] for c in main_c) / n_ref,
@@ -222,7 +231,7 @@ def main():
     # utterances whose reference has neither digits nor Latin letters
     PLAIN = ("cer", "plain")
     plain_mask = np.array([int(not re.search(r"[A-Za-z0-9]", r["text"])) for r in rows])
-    for key in [("cer", "noparen"), PLAIN, ("cer", "nospace"), ("cer", "whisper"), ("cer", "basic"), ("swer", "basic"),
+    for key in [("cer", "noparen"), NUMNORM, PLAIN, ("cer", "nospace"), ("cer", "whisper"), ("cer", "basic"), ("swer", "basic"),
                 ("wer", "basic")]:
         for model, s in per_model.items():
             e = np.zeros(len(sids))
@@ -242,7 +251,7 @@ def main():
         stats["ci"].setdefault("_".join(key), {})[model] = {"value": float(point[(key, model)]), "ci": ci(a)}
     for a, b in [("cohere2b", "whisper_v3"), ("nano", "whisper_turbo"), ("cohere2b", "nano"),
                  ("whisper_v3", "whisper_turbo"), ("cohere2b", "whisper_turbo")]:
-        for key in [("cer", "noparen"), PLAIN, ("cer", "nospace"), ("cer", "whisper"), ("swer", "basic")]:
+        for key in [("cer", "noparen"), NUMNORM, PLAIN, ("cer", "nospace"), ("cer", "whisper"), ("swer", "basic")]:
             diff = boot[(key, a)] - boot[(key, b)]
             per = [per_model[m][("cer", "noparen") if key == PLAIN else key] for m in (a, b)]
             err = [[c["sub"] + c["del"] + c["ins"] for c, keep in zip(side, plain_mask) if keep or key != PLAIN]

@@ -32,6 +32,7 @@ bash scripts/run_all.sh               # 측정
 |---|---|
 | `scripts/bench.py` | 모델 하나, 조건 하나를 실행 |
 | `scripts/textnorm.py` | 정규화와 지표 (`test_textnorm.py`로 확인) |
+| `scripts/numnorm.py` | 숫자 표기를 무시하는 CER (`test_numnorm.py`로 확인) |
 | `scripts/score.py` | 점수, 신뢰구간, 오류 분류 |
 | `results/SCHEMA.md` | 결과 파일의 필드 설명 |
 | `results/design-audit.md` | 화면 감사에서 지우고 고친 항목 |

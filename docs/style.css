@@ -26,8 +26,9 @@ h3 { font-size: 16px; margin: 32px 0 4px; }
 p { margin: 8px 0; max-width: 68ch; }
 .sub, .note { color: var(--ink-2); font-size: 14px; }
 a { color: inherit; text-underline-offset: 3px; }
-.answer { font-size: 18px; margin-top: 20px; }
-.answer li { margin: 6px 0; }
+.finding { margin-top: 40px; }
+.finding h2 { margin: 0 0 4px; padding: 0; border: 0; font-size: 19px; }
+.finding .legend { margin-bottom: 6px; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; margin: 12px 0; }
 th, td { text-align: right; padding: 7px 6px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
@@ -45,7 +46,7 @@ button { cursor: pointer; }
 button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--cohere); outline-offset: 2px; }
 svg { display: block; width: 100%; height: auto; overflow: visible; font-variant-numeric: tabular-nums; }
-svg text { fill: var(--ink); font-size: 12px; }
+svg text { fill: var(--ink); font-size: 12px; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
 svg text.muted { fill: var(--ink-2); }
 svg .grid { stroke: var(--rule); stroke-width: 1; }
 svg .zero { stroke: var(--rule-strong); stroke-width: 1; }
