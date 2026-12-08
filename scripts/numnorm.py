@@ -103,3 +103,83 @@ def errors(ref, hyp):
     """Character errors when number notation is ignored. Either side may hold the digits."""
     r, h = segments(ref), segments(hyp)
     return min(lattice_distance(r, written(h)), lattice_distance(h, written(r)))
+
+
+# ---------- highlighting for the page ----------
+TOKEN = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?%?|.", re.S)
+
+
+def _indexed(text, numbers):
+    """Segments that remember which characters of `text` they came from."""
+    masked = LATIN_PAREN.sub(lambda m: " " * len(m.group()), text)
+    segs = []
+    for match in TOKEN.finditer(masked):
+        token, where = match.group(), list(range(match.start(), match.end()))
+        if token[0].isdigit():
+            plain = token.replace(",", "")
+            segs.append((readings(plain) if numbers else [plain], where))
+        elif token == "%" or unicodedata.category(token)[0] in "LN":
+            segs.append(([unicodedata.normalize("NFKC", token).lower()], where))
+    return segs
+
+
+def _path(segs, other):
+    """Best path of the lattice against `other`: (distance, [(op, segment, j)])."""
+    rows, tables = [list(range(len(other) + 1))], []
+    for alternatives, _ in segs:
+        per_alt = []
+        for alt in alternatives:
+            table = [rows[-1]]
+            for ch in alt:
+                cur = table[-1]
+                new = [cur[0] + 1]
+                for j, o in enumerate(other, 1):
+                    new.append(min(cur[j] + 1, new[j - 1] + 1, cur[j - 1] + (ch != o)))
+                table.append(new)
+            per_alt.append(table)
+        tables.append(per_alt)
+        rows.append([min(v) for v in zip(*(t[-1] for t in per_alt))])
+    ops, j = [], len(other)
+    for k in range(len(segs) - 1, -1, -1):
+        a = next(n for n, t in enumerate(tables[k]) if t[-1][j] == rows[k + 1][j])
+        alt, table = segs[k][0][a], tables[k][a]
+        i = len(alt)
+        while i:
+            if j and table[i][j] == table[i - 1][j - 1] + (alt[i - 1] != other[j - 1]):
+                ops.append(("same" if alt[i - 1] == other[j - 1] else "sub", k, j - 1))
+                i, j = i - 1, j - 1
+            elif table[i][j] == table[i - 1][j] + 1:
+                ops.append(("del", k, j))
+                i -= 1
+            else:
+                ops.append(("ins", k, j - 1))
+                j -= 1
+    ops.extend(("ins", -1, n) for n in range(j - 1, -1, -1))
+    return rows[-1][-1], ops
+
+
+def marks(ref, hyp, numbers):
+    """Characters of `hyp` that differ from `ref`, and places where something is missing."""
+    r, h = _indexed(ref, numbers), _indexed(hyp, numbers)
+    flat = lambda segs: [(c, where[0]) for alts, where in segs for c in alts[0]]
+    plain_h, plain_r = flat(h), flat(r)
+    d1, ops1 = _path(r, "".join(c for c, _ in plain_h))
+    d2, ops2 = _path(h, "".join(c for c, _ in plain_r))
+    bad, gaps = set(), set()
+    if d1 <= d2:  # the reference was expanded, positions index the hypothesis
+        for op, _, j in ops1:
+            if op in ("sub", "ins"):
+                bad.update(h_where(h, plain_h[j][1]))
+            elif op == "del":
+                gaps.add(plain_h[j][1] if j < len(plain_h) else len(hyp))
+    else:  # the hypothesis was expanded, segments index the hypothesis
+        for op, k, _ in ops2:
+            if op in ("sub", "del") and k >= 0:
+                bad.update(h[k][1])
+            elif op == "ins":
+                gaps.add(h[k][1][0] if k >= 0 else 0)
+    return sorted(bad), sorted(gaps)
+
+
+def h_where(segs, start):
+    return next(where for _, where in segs if where[0] == start)

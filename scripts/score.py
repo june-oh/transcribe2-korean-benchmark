@@ -280,6 +280,9 @@ def main():
             values.append((c["sub"] + c["del"] + c["ins"]) / c["n_ref"])
             row[f"cer_{m}"] = round(values[-1], 5)
         row["cer_spread"] = round(max(values) - min(values), 5)
+        for m in MODELS:
+            c = per_model[m][NUMNORM][i]
+            row[f"cer_numnorm_{m}"] = round(c["sub"] / c["n_ref"], 5)
         # dominant category among the errors that differ between the two large models
         a = collections.Counter((e[0], e[1], e[2]) for e in classify(r["text"], row["pred_cohere2b"]))
         b = collections.Counter((e[0], e[1], e[2]) for e in classify(r["text"], row["pred_whisper_v3"]))

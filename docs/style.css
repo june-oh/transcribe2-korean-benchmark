@@ -61,6 +61,7 @@ svg .zero { stroke: var(--rule-strong); stroke-width: 1; }
 .line b { font-weight: 600; font-size: 13px; }
 .line span.cer { display: block; font-weight: 400; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .line mark { background: var(--err-bg); color: inherit; border-radius: 2px; }
+.line u { text-decoration: underline dotted var(--ink-2); text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .line i.gap { font-style: normal; color: var(--del); font-weight: 700; }
 dl { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; font-size: 14px; }
 dt { font-weight: 600; }

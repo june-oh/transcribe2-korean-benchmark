@@ -182,42 +182,20 @@ function column(S, key, fmt, lower = true) {
 }
 
 /* ---------- utterance explorer ---------- */
-const keep = ch => /[\p{L}\p{N}%]/u.test(ch);
-
-function aligned(ref, hyp) {
-  // skip Latin glosses like (Bishkek) on both sides, as the score does
-  const norm = s => {
-    const out = [];
-    const masked = s.replace(/\([^()]*[A-Za-z][^()]*\)/g, g => " ".repeat(g.length));
-    [...masked].forEach((ch, i) => { if (keep(ch)) out.push([ch.normalize("NFKC").toLowerCase(), i]); });
-    return out;
-  };
-  const a = norm(ref), b = norm(hyp), n = a.length, m = b.length;
-  const d = Array.from({ length: n + 1 }, (_, i) => { const r = new Array(m + 1).fill(0); r[0] = i; return r; });
-  for (let j = 0; j <= m; j++) d[0][j] = j;
-  for (let i = 1; i <= n; i++)
-    for (let j = 1; j <= m; j++)
-      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1][0] !== b[j - 1][0]));
-  const bad = new Set(), gaps = new Set();
-  let i = n, j = m;
-  while (i || j) {
-    if (i && j && d[i][j] === d[i - 1][j - 1] + (a[i - 1][0] !== b[j - 1][0])) {
-      if (a[i - 1][0] !== b[j - 1][0]) bad.add(b[j - 1][1]);
-      i--; j--;
-    } else if (j && d[i][j] === d[i][j - 1] + 1) { bad.add(b[j - 1][1]); j--; }
-    else { gaps.add(j < m ? b[j][1] : hyp.length); i--; }
-  }
+/* Marks come from the scorer: real errors, notation-only differences, missing text. */
+function marked(hyp, [bad, form, gaps]) {
   const frag = document.createDocumentFragment();
-  const chars = [...hyp];
-  let run = "", marked = false;
+  const chars = [...hyp], wrong = new Set(bad), same = new Set(form), missing = new Set(gaps);
+  const kind = k => (wrong.has(k) ? "mark" : same.has(k) ? "u" : "");
+  let run = "", current = "";
   const flush = () => {
-    if (run) frag.append(marked ? el("mark", { text: run }) : document.createTextNode(run));
+    if (run) frag.append(current ? el(current, { text: run }) : document.createTextNode(run));
     run = "";
   };
   for (let k = 0; k <= chars.length; k++) {
-    if (gaps.has(k)) { flush(); frag.append(el("i", { class: "gap", title: "빠진 글자", text: "‸" })); }
+    if (missing.has(k)) { flush(); frag.append(el("i", { class: "gap", title: "빠진 글자", text: "‸" })); }
     if (k === chars.length) break;
-    if (bad.has(k) !== marked) { flush(); marked = bad.has(k); }
+    if (kind(k) !== current) { flush(); current = kind(k); }
     run += chars[k];
   }
   flush();
@@ -225,13 +203,14 @@ function aligned(ref, hyp) {
 }
 
 function explorer(D) {
+  const spreadOf = u => Math.max(...MODELS.map(m => u.num[m])) - Math.min(...MODELS.map(m => u.num[m]));
   const state = { filter: "diff", query: "", shown: 10 };
   const FILTERS = {
-    diff: ["2B와 large-v3가 갈린 것", u => u.cer.cohere2b !== u.cer.whisper_v3],
-    big: ["모델 간 차이가 큰 것", u => u.spread >= 0.05],
+    diff: ["2B와 large-v3가 갈린 것", u => u.num.cohere2b !== u.num.whisper_v3],
+    big: ["모델 간 차이가 큰 것", u => spreadOf(u) >= 0.05],
     particle: ["조사·어미에서 갈림", u => u.type === "particle"],
     word: ["단어에서 갈림", u => u.type === "word"],
-    number: ["숫자 표기에서 갈림", u => u.type === "number"],
+    number: ["숫자 표기만 다른 곳이 있는 것", u => MODELS.some(m => u.marks[m][1].length)],
     gloss: ["괄호 병기에서 갈림", u => u.type === "gloss"],
     all: ["전체", () => true],
   };
@@ -243,7 +222,7 @@ function explorer(D) {
     const fn = FILTERS[state.filter][1];
     const list = D.utts.filter(u => fn(u) && (!state.query ||
       u.ref.includes(state.query) || MODELS.some(m => u.pred[m].includes(state.query))))
-      .sort((a, b) => b.spread - a.spread || a.id.localeCompare(b.id));
+      .sort((a, b) => spreadOf(b) - spreadOf(a) || b.spread - a.spread || a.id.localeCompare(b.id));
     $("count").textContent = `${list.length}개 중 ${Math.min(state.shown, list.length)}개 표시`;
     host.replaceChildren(...list.slice(0, state.shown).map(u => {
       const box = el("div", { class: "utt" });
@@ -252,7 +231,8 @@ function explorer(D) {
       MODELS.forEach(m => {
         const name = el("b", {}, el("span", { class: "key", style: `background:${color(m)}` }), NAME[m],
           el("span", { class: "cer", text: `CER ${pct(u.cer[m], 1)}%` }));
-        box.append(el("div", { class: "line" }, name, el("div", {}, aligned(u.ref, u.pred[m]))));
+        if (u.num[m] !== u.cer[m]) name.append(el("span", { class: "cer", text: `숫자 정규화 ${pct(u.num[m], 1)}%` }));
+        box.append(el("div", { class: "line" }, name, el("div", {}, marked(u.pred[m], u.marks[m]))));
       });
       return box;
     }));

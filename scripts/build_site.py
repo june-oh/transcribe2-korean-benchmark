@@ -4,10 +4,18 @@ import json
 import shutil
 import subprocess
 
+import numnorm
 from common import AUDIO_DIR, MODELS, RAW, ROOT, load_rows
 
 DOCS = ROOT / "docs"
 REPORTED = {"cohere2b": 2.28, "nano": 2.67, "whisper_v3": 2.69, "whisper_turbo": 2.68}  # model card, FLEURS ko
+
+
+def highlight(ref, hyp):
+    """[real errors, number-notation-only differences, places with missing text]"""
+    raw, _ = numnorm.marks(ref, hyp, numbers=False)
+    bad, gaps = numnorm.marks(ref, hyp, numbers=True)
+    return [bad, sorted(set(raw) - set(bad)), gaps]
 
 
 def main():
@@ -17,6 +25,8 @@ def main():
     utts = [{
         "id": r["utt_id"], "ref": r["text"], "type": r["error_type"], "spread": float(r["cer_spread"]),
         "pred": {m: r[f"pred_{m}"] for m in MODELS}, "cer": {m: float(r[f"cer_{m}"]) for m in MODELS},
+        "num": {m: float(r[f"cer_numnorm_{m}"]) for m in MODELS},
+        "marks": {m: highlight(r["text"], r[f"pred_{m}"]) for m in MODELS},
     } for r in compare]
     data = {
         "summary": {row["model"]: row for row in stats["summary"]},

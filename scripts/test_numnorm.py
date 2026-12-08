@@ -1,6 +1,6 @@
 import pytest
 
-from numnorm import errors, readings, sino
+from numnorm import errors, marks, readings, sino
 
 
 @pytest.mark.parametrize("n,expected", [
@@ -36,3 +36,23 @@ def test_non_number_errors_are_kept():
 
 def test_written_form_is_always_a_reading():
     assert readings("3.5")[0] == "3.5"
+
+
+def _marked(ref, hyp, numbers):
+    bad, gaps = marks(ref, hyp, numbers)
+    return "".join(hyp[i] for i in bad), len(gaps)
+
+
+def test_marks_separate_notation_from_errors():
+    ref, hyp = "오후 11시 35분까지 불을 껐다.", "오후 열한 시 삼십 오분까지 불을 컸다"
+    assert _marked(ref, hyp, True) == ("컸", 0)
+    assert "열한" in _marked(ref, hyp, False)[0]
+
+
+def test_marks_when_only_the_output_has_digits():
+    assert _marked("일 번 문제", "1번 문제", True) == ("", 0)
+
+
+def test_marks_report_missing_text_and_skip_latin_gloss():
+    assert _marked("기구(SWAPO)도 왔다", "기구 (SWAPO)도 왔다", True) == ("", 0)
+    assert _marked("학교에 갔다", "학교 갔다", True) == ("", 1)

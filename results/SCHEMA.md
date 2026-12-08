@@ -75,7 +75,7 @@ rtfx_b1, rtfx_b16, latency_p50_s, vram_peak_mb, ram_peak_mb, cpu_rtf, load_s, we
 utt_id, sentence_id, duration, text,
 pred_cohere2b, pred_nano, pred_whisper_v3, pred_whisper_turbo,
 cer_cohere2b, cer_nano, cer_whisper_v3, cer_whisper_turbo,
-cer_spread(최대-최소), error_type(사람/반자동 분류), note
+cer_spread(최대-최소), cer_numnorm_<모델>, error_type(사람/반자동 분류), note
 
 error_type: spacing | particle_ending | number_form | english_form | content_word | ref_issue
 
