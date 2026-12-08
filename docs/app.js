@@ -300,6 +300,10 @@ fetch("data.json").then(r => r.json()).then(D => {
       tip: `${NAME[p.a]} − ${NAME[p.b]}\n차이 ${pct(p.diff)}%p\n95% 구간 ${pct(p.ci[0])} ~ ${pct(p.ci[1])}\n` +
         `발화별: 앞이 나음 ${p.a_better}, 뒤가 나음 ${p.b_better}, 같음 ${p.tie}`,
       }))));
+    const range = p => `${pct(p.diff)} (${pct(p.ci[0])} ~ ${pct(p.ci[1])})`;
+    const all = D.pairs.filter(p => p.metric === "cer_noparen"), plain = D.pairs.filter(p => p.metric === "cer_plain");
+    table($("t-pairs"), ["모델 쌍", "전체, %p (95% 구간)", "숫자·영어 없음, %p (95% 구간)"],
+      all.map((p, i) => [`${SHORT[p.a]} − ${SHORT[p.b]}`, range(p), range(plain[i])]));
   }
 
   function categories() {
