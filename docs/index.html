@@ -9,27 +9,38 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <link rel="stylesheet" href="ui.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header id="top" class="wrap">
+  <div id="theme-slot"></div>
   <h1>한국어 음성인식 벤치마크: Cohere Transcribe 2와 Whisper</h1>
   <p class="lede">FLEURS ko_kr test 382발화(80분, 낭독), 모델 4종, RTX 4090과 i7-14700K. 2026년 12월 9일 측정.</p>
-  <p class="lede">정확도 차이는 작습니다. 가장 낮은 2B와 가장 높은 turbo의 글자 오류율 차이가 100글자당 1.3자입니다.</p>
+  <p class="lede">정확도 차이는 작습니다. 글자 오류율이 가장 낮은 2B와 가장 높은 turbo의 차이가 100글자당 1.3자입니다.</p>
 
   <nav class="toc" aria-labelledby="toc-title">
     <h2 id="toc-title">목차</h2>
-    <ul>
-    <li><a href="#scoring">점수가 여러 개인 이유</a>
-      <ul><li><a href="#scores">채점 방식별 점수</a></li></ul></li>
-    <li><a href="#accuracy">두 모델 차이의 신뢰구간</a></li>
-    <li><a href="#errors">오류 유형</a></li>
-    <li><a href="#listen">발화별 출력 듣기</a></li>
-    <li><a href="#speed">속도와 자원</a>
-      <ul><li><a href="#stability">출력 안정성과 부가 기능</a></li></ul></li>
-    <li><a href="#method">측정 방법</a>
-      <ul><li><a href="#limits">한계</a></li><li><a href="#files">원본 파일</a></li></ul></li>
+    <ul class="main">
+      <li><a href="#ci">모델별 CER 비교</a></li>
+      <li><a href="#scores">채점 방식별 점수</a></li>
+      <li><a href="#speed">속도</a></li>
+      <li><a href="#resources">메모리와 크기</a></li>
     </ul>
+    <details>
+      <summary>전체 목차</summary>
+      <ul>
+    <li><a href="#accuracy">정확도</a>
+      <ul><li><a href="#scoring">채점 방식 (TN, ITN)</a></li><li><a href="#scores">방식별 점수</a></li><li><a href="#ci">모델별 CER 비교</a></li><li><a href="#errors">오류 유형</a></li><li><a href="#listen">발화별 출력</a></li></ul></li>
+    <li><a href="#speed">속도</a>
+      <ul><li><a href="#rate">처리 속도 (RTFx)</a></li><li><a href="#time">처리 시간과 지연</a></li></ul></li>
+    <li><a href="#resources">자원: 메모리, 크기, 전력</a></li>
+    <li><a href="#stability">안정성과 부가 기능</a></li>
+    <li><a href="#method">측정 방법</a>
+      <ul><li><a href="#settings">설정</a></li><li><a href="#limits">한계</a></li><li><a href="#files">원본 파일</a></li></ul></li>
+      </ul>
+    </details>
   </nav>
 
   <div class="board">
@@ -38,12 +49,12 @@
       <div>
         <p class="board-cap">글자 오류율(CER) %, 낮을수록 정확</p>
         <div id="board-bars" aria-live="polite"></div>
-        <p class="note">축은 0~7%입니다. 가는 선은 95% 신뢰구간입니다.</p>
+        <p class="note">축은 0~7%입니다. 막대 위의 가는 선은 각 모델 CER 값의 95% 신뢰구간입니다.</p>
       </div>
       <div class="examples">
         <p class="board-cap">이 방식에서 이 출력은</p>
         <div id="board-examples"></div>
-        <p class="note"><a href="#scoring">점수가 여러 개인 이유 보기</a></p>
+        <p class="note"><a href="#scoring">채점 방식 설명 보기</a></p>
       </div>
     </div>
   </div>
@@ -64,8 +75,10 @@
 </header>
 
 <main class="wrap">
-  <section id="scoring">
-    <h2>점수가 여러 개인 이유</h2>
+  <section id="accuracy">
+    <h2>정확도</h2>
+
+    <h3 id="scoring">채점 방식: 텍스트 정규화(TN)와 ITN</h3>
     <p>모델은 같은 소리를 서로 다르게 적습니다. 정답은 ‘11시’인데 Whisper는 ‘열한 시’로 적는 식입니다. 채점 전에 두 글을 어떻게 맞추느냐에 따라 점수가 달라집니다.</p>
 
     <div class="itn">
@@ -98,64 +111,73 @@
     <div class="scroll" id="t-rules-cond"></div>
     <h4>어절, 자모, 문장 단위</h4>
     <div class="scroll" id="t-rules-unit"></div>
-    <p>어느 방식에서도 2B가 가장 낮지만, 음절 단위 점수의 모델 간 차이는 100글자당 2자 이내입니다. Cohere의 채점 규칙은 모델 카드에 없어 발표값은 정확히 재현되지 않았습니다. 가장 가까운 Whisper 정규화기로 재면 Cohere 모델은 발표값보다 낮거나 비슷하고 Whisper 모델은 높게 나옵니다.</p>
-  </section>
+    <p>어느 방식에서도 2B가 가장 낮지만 음절 단위 점수의 모델 간 차이는 100글자당 2자 이내입니다. Cohere의 채점 규칙은 모델 카드에 없어 발표값을 정확히 재현하지 못했습니다. 가장 가까운 Whisper 정규화기로 재면 Cohere 모델은 발표값보다 낮거나 비슷하고 Whisper 모델은 높게 나옵니다.</p>
 
-  <section id="accuracy">
-    <h2>두 모델 차이의 신뢰구간</h2>
-    <p>두 모델의 CER 차이를 100글자당 글자 수로 그렸습니다. 선이 0에 걸치면 이 데이터만으로는 우열을 말하기 어렵습니다. 같은 문장을 여러 사람이 읽었기 때문에 문장 270개를 단위로 10,000번 다시 뽑았습니다.</p>
-    <p class="legend"><span><i class="dot solid"></i>정규화 없음</span><span><i class="dot hollow"></i>숫자 TN 적용</span></p>
-    <div id="c-pairs"></div>
-    <details><summary>차이와 구간을 표로 보기</summary><div class="scroll" id="t-pairs"></div></details>
-  </section>
+    <h3 id="ci">모델별 CER 비교</h3>
+    <p>숫자 TN을 적용하지 않으면 2B, Nano, large-v3, turbo 순으로 CER이 낮습니다. 적용하면 Nano와 large-v3가 거의 같아집니다.</p>
+    <ul class="legend" aria-label="범례">
+      <li><i class="swatch cohere"></i>Cohere Transcribe 2</li>
+      <li><i class="swatch whisper"></i>OpenAI Whisper</li>
+      <li><i class="swatch solid"></i>정규화 없음</li>
+      <li><i class="swatch pale"></i>숫자 TN 적용</li>
+      <li><i class="whisk"></i>95% 신뢰구간</li>
+    </ul>
+    <div id="c-models"></div>
+    <p class="note">오차 막대는 각 모델 CER의 95% 신뢰구간입니다(문장 단위 bootstrap 10,000회). 모델별 구간이 겹쳐도 같은 문장끼리 비교한 차이는 뚜렷할 수 있어, 차이는 아래 표에 따로 적었습니다.</p>
 
-  <section id="errors">
-    <h2>오류 유형</h2>
+    <h4>모델 간 CER 차이</h4>
+    <p class="note">앞 모델의 CER에서 뒤 모델의 CER을 뺀 값(%p)입니다. 음수면 앞 모델이 정확합니다. 괄호는 그 차이의 95% 신뢰구간(paired bootstrap)이고, 0을 포함하면 우열을 말하기 어렵습니다.</p>
+    <div class="scroll" id="t-pairs"></div>
+
+    <h3 id="errors">오류 유형</h3>
     <p>글자 오류를 종류별로 셌습니다. 2B와 large-v3의 차이는 주로 숫자 표기와 단어에서 나옵니다. 괄호 속 영문 병기는 네 모델이 거의 같고 기본 점수에서는 뺐습니다.</p>
     <div class="scroll" id="m-cats"></div>
     <p class="note">띄어쓰기와 문장부호를 뺀 오류를 자동으로 분류했습니다. 조사·어미는 형태소 분석기(Kiwi)의 품사로 가렸는데 경계가 애매한 경우가 있습니다.</p>
-  </section>
 
-  <section id="listen">
-    <h2>발화별 출력 듣기</h2>
+    <h3 id="listen">발화별 출력 듣기</h3>
     <p>음성은 FLEURS ko_kr test 382개 파일 전부입니다. 각 샘플 위에 원본 파일 이름을 적었습니다. 색칠한 글자는 잘못 알아들은 곳이고, 점선 밑줄은 숫자를 적는 방식만 다른 곳입니다. ‸ 표시는 글자가 빠진 곳입니다. 숫자 TN을 적용했을 때 모델 간 차이가 큰 발화부터 나옵니다.</p>
-    <div class="controls">
-      <select id="filter" aria-label="발화 고르기"></select>
-      <input id="query" type="search" placeholder="문장이나 파일 이름 검색" aria-label="문장이나 파일 이름 검색">
-    </div>
-    <p class="note" id="count" aria-live="polite"></p>
-    <div id="utts"></div>
-    <div class="controls"><button type="button" id="more">10개 더 보기</button></div>
+    <div id="explorer"><p class="note">발화 목록은 자바스크립트로 불러옵니다.</p></div>
   </section>
 
   <section id="speed">
-    <h2>속도와 자원</h2>
-    <p>처리 속도 순위는 돌리는 방식에 따라 바뀝니다. 짧은 발화를 GPU에서 한 건씩 처리하면 turbo가 가장 빠르고, 3분 녹음은 GPU와 CPU 모두 Nano가 가장 빠릅니다.</p>
-    <h3>처리 속도 (RTFx, 클수록 빠름)</h3>
-    <div class="scroll" id="m-rate"></div>
-    <h3>처리 시간 (초, 짧을수록 빠름)</h3>
-    <div class="scroll" id="m-time"></div>
-    <h3>메모리, 크기, 전력</h3>
-    <div class="scroll" id="m-res"></div>
-    <p class="note">GPU 속도는 3회 측정의 중앙값이고 CPU 속도는 고정한 50발화를 8스레드 float32로 1회 잰 값입니다. 전력량은 화면 출력과 함께 쓰는 GPU에서 잰 대략값입니다. Nano의 3분 녹음은 28스레드로 늘려도 4.9초였습니다. 속도는 transformers 기준이며 vLLM, faster-whisper 같은 전용 런타임을 쓰면 달라집니다. Cohere가 발표한 속도는 vLLM 기준이라 확인하지 않았습니다.</p>
+    <h2>속도</h2>
 
-    <h3 id="stability">출력 안정성과 부가 기능</h3>
-    <p>16건씩 묶으면 일부 발화의 출력이 한 건씩 처리할 때와 달라집니다. clean 모드로 바뀐 발화는 4~5개뿐이라, 낭독 데이터로는 군말 제거 성능을 평가할 수 없습니다.</p>
-    <h4>출력 안정성 (발화 수)</h4>
+        <p>처리 속도 순위는 돌리는 방식에 따라 바뀝니다. 짧은 발화를 GPU에서 한 건씩 처리하면 turbo가 가장 빠르고, 3분 녹음은 GPU와 CPU 모두 Nano가 가장 빠릅니다.</p>
+
+    <h3 id="rate">처리 속도 (RTFx, 클수록 빠름)</h3>
+    <div class="scroll" id="m-rate"></div>
+
+    <h3 id="time">처리 시간 (초, 짧을수록 빠름)</h3>
+    <div class="scroll" id="m-time"></div>
+
+    <p class="note">GPU 속도는 3회 측정의 중앙값이고 CPU 속도는 고정한 50발화를 8스레드 float32로 1회 잰 값입니다. 전력량은 화면 출력과 함께 쓰는 GPU에서 잰 대략값입니다. Nano의 3분 녹음은 28스레드로 늘려도 4.9초였습니다. 속도는 transformers 기준이며 vLLM, faster-whisper 같은 전용 런타임을 쓰면 달라집니다. Cohere가 발표한 속도는 vLLM 기준이라 확인하지 않았습니다.</p>
+  </section>
+
+  <section id="resources">
+    <h2>자원: 메모리, 크기, 전력</h2>
+    <div class="scroll" id="m-res"></div>
+  </section>
+
+  <section id="stability">
+    <h2>안정성과 부가 기능</h2>
+    <p>16건씩 묶으면 일부 발화의 출력이 한 건씩 처리할 때와 달라집니다. clean 모드로 바뀐 발화는 4~5개뿐이라 낭독 데이터로는 군말 제거 성능을 평가할 수 없습니다.</p>
+    <h3>출력 안정성 (발화 수)</h3>
     <div class="scroll" id="t-stable"></div>
-    <h4>부가 기능</h4>
+    <h3>부가 기능</h3>
     <div class="scroll" id="t-features"></div>
   </section>
 
   <section id="method">
     <h2>측정 방법</h2>
+    <h3 id="settings">설정</h3>
     <dl>
       <dt>데이터</dt><dd>FLEURS ko_kr test 382발화, 270문장, 80.1분. 길이 중앙값 12.3초, 최대 25.8초.</dd>
       <dt>모델</dt><dd>CohereLabs/cohere-transcribe-2.0, cohere-transcribe-2.0-nano, openai/whisper-large-v3, whisper-large-v3-turbo. 버전은 runs.json에 적었습니다.</dd>
       <dt>설정</dt><dd>언어 ko 지정, greedy, verbatim, GPU bfloat16, CPU float32. transformers 5.28.0.dev0, torch 2.11.0.</dd>
       <dt>정답</dt><dd>FLEURS의 raw_transcription. 따옴표 이스케이프만 풀었습니다.</dd>
       <dt>공통 정규화</dt><dd>NFKC, 소문자, 문장부호 제거. 소수점과 %는 남깁니다.</dd>
-      <dt>기본 점수</dt><dd>괄호 속 영문 병기, 문장부호, 띄어쓰기를 뺀 CER. 처음에는 병기를 포함해 재려 했으나, 읽지 않는 영문이 오류의 대부분을 차지해 바꿨습니다. 병기가 있는 40발화에서 2B가 라틴 단어를 출력한 것은 2발화뿐이었습니다.</dd>
+      <dt>기본 점수</dt><dd>괄호 속 영문 병기, 문장부호, 띄어쓰기를 뺀 CER. 처음에는 병기를 포함해 재려 했으나 읽지 않는 영문이 오류의 대부분을 차지해 바꿨습니다. 병기가 있는 40발화에서 2B가 라틴 단어를 출력한 것은 2발화뿐이었습니다.</dd>
+      <dt>신뢰구간</dt><dd>문장 단위 bootstrap 10,000회의 2.5, 97.5 백분위입니다. 모델 간 차이는 paired bootstrap입니다. 표본을 다시 뽑는 방식이라 다른 데이터셋으로 일반화한 구간은 아닙니다.</dd>
       <dt>비율</dt><dd>전체 오류 수를 전체 정답 길이로 나눈 값입니다. 숫자 TN을 적용해도 분모는 같습니다.</dd>
       <dt>시간</dt><dd>전처리, 생성, 디코딩을 잽니다. 모델 로드와 파일 읽기는 뺍니다. 워밍업은 버립니다.</dd>
       <dt>3분 녹음</dt><dd>FLEURS 발화를 0.5초 간격으로 이어 붙였습니다. Whisper는 순차 long-form, Cohere는 35초 자동 분할을 씁니다.</dd>
@@ -165,7 +187,7 @@
     <ul>
       <li>대화, 회의, 통화, 잡음 환경의 성능. FLEURS는 한 사람이 문장을 읽은 녹음입니다.</li>
       <li>발표값의 정확한 재현. Cohere의 정규화 규칙은 모델 카드에 없었습니다.</li>
-      <li>괄호 속 영문 병기의 공정한 처리. 기본 점수는 괄호 안만 지우므로, ‘(SWAPO)’를 괄호 없이 ‘SWAPO’로 적은 모델은 오류로 셉니다.</li>
+      <li>괄호 속 영문 병기의 공정한 처리. 기본 점수는 괄호 안만 지우므로 ‘(SWAPO)’를 괄호 없이 ‘SWAPO’로 적은 모델은 오류로 셉니다.</li>
       <li>화자 구분, 실시간 처리, 단어 타임스탬프의 정확도. 측정하지 않았습니다.</li>
       <li>숫자 TN은 숫자와 %만 다룹니다. 단위(cm)와 영어 읽기(MDT를 ‘엠디티’)는 그대로 오류입니다. 가능한 읽기를 모두 인정하므로 실제 발음과 다른 읽기도 맞게 셀 수 있습니다.</li>
     </ul>
@@ -191,18 +213,28 @@
   <nav aria-label="바로가기">
     <ul>
     <li><a href="#top">맨 위</a></li>
-    <li><a href="#scoring">점수가 여러 개인 이유</a>
-      <ul><li><a href="#scores">채점 방식별 점수</a></li></ul></li>
-    <li><a href="#accuracy">두 모델 차이의 신뢰구간</a></li>
-    <li><a href="#errors">오류 유형</a></li>
-    <li><a href="#listen">발화별 출력 듣기</a></li>
-    <li><a href="#speed">속도와 자원</a>
-      <ul><li><a href="#stability">출력 안정성과 부가 기능</a></li></ul></li>
-    <li><a href="#method">측정 방법</a>
-      <ul><li><a href="#limits">한계</a></li><li><a href="#files">원본 파일</a></li></ul></li>
+      <li><a href="#ci">모델별 CER 비교</a></li>
+      <li><a href="#scores">채점 방식별 점수</a></li>
+      <li><a href="#speed">속도</a></li>
+      <li><a href="#resources">메모리와 크기</a></li>
     </ul>
+    <details class="more">
+      <summary>전체 목차</summary>
+      <ul>
+    <li><a href="#accuracy">정확도</a>
+      <ul><li><a href="#scoring">채점 방식 (TN, ITN)</a></li><li><a href="#scores">방식별 점수</a></li><li><a href="#ci">모델별 CER 비교</a></li><li><a href="#errors">오류 유형</a></li><li><a href="#listen">발화별 출력</a></li></ul></li>
+    <li><a href="#speed">속도</a>
+      <ul><li><a href="#rate">처리 속도 (RTFx)</a></li><li><a href="#time">처리 시간과 지연</a></li></ul></li>
+    <li><a href="#resources">자원: 메모리, 크기, 전력</a></li>
+    <li><a href="#stability">안정성과 부가 기능</a></li>
+    <li><a href="#method">측정 방법</a>
+      <ul><li><a href="#settings">설정</a></li><li><a href="#limits">한계</a></li><li><a href="#files">원본 파일</a></li></ul></li>
+      </ul>
+    </details>
   </nav>
 </details>
+<div id="ui-root"></div>
 <script src="app.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>

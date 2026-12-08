@@ -24,6 +24,9 @@ tar -xzf data/download/test.tar.gz -C data/fleurs_ko
 bash scripts/run_all.sh               # 측정
 .venv/Scripts/python scripts/score.py       # 채점
 .venv/Scripts/python scripts/build_site.py  # docs/ 갱신 (ffmpeg 필요)
+
+# 다크 모드 토글과 발화 목록 (React, Astryx)
+cd ui && npm ci && npm run build && cd ..
 ```
 
 ## 구성
@@ -38,6 +41,7 @@ bash scripts/run_all.sh               # 측정
 | `results/design-audit.md` | 화면 감사에서 지우고 고친 항목 |
 | `results/raw/` | 실행별 모델 출력 원문과 설정 |
 | `docs/` | GitHub Pages 사이트 |
+| `ui/` | `docs/ui.js`, `ui.css`를 만드는 React 코드. 발화 카드와 입력 요소는 [Astryx](https://www.npmjs.com/package/@astryxdesign/core) |
 
 ## 라이선스
 

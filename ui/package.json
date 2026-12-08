@@ -1,0 +1,16 @@
+{
+  "name": "benchmark-ui",
+  "private": true,
+  "scripts": {
+    "build": "esbuild ui.jsx --bundle --minify --format=iife --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outfile=../docs/ui.js"
+  },
+  "dependencies": {
+    "@astryxdesign/cli": "^0.7.20",
+    "@astryxdesign/core": "^0.7.20",
+    "@astryxdesign/theme-neutral": "^0.7.20",
+    "@stylexjs/stylex": "^0.19.2",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

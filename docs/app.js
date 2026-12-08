@@ -75,30 +75,33 @@ function rows(host, items, { max, fmt, bars = true, labelWidth = 128, label }) {
   host.replaceChildren(svg);
 }
 
-/* Paired differences around zero: filled = as scored, hollow = with number TN. */
-function forest(host, items) {
+/* One CER bar per model and scoring rule, with its 95% confidence interval as capped error bars. */
+function modelBars(host, items) {
   const W = Math.max(host.clientWidth, 280), narrow = W < 560;
-  const left = narrow ? 0 : 160, rowH = narrow ? 60 : 44, H = items.length * rowH + 40;
-  const bound = niceMax(Math.max(...items.flatMap(d => d.series.flatMap(s => s.ci.map(Math.abs)))) * 1.05);
-  const x = v => left + 8 + ((v + bound) / (2 * bound)) * (W - left - 28);
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "모델 쌍의 CER 차이와 95% 신뢰구간" });
-  [-bound, -bound / 2, 0, bound / 2, bound].forEach(v => {
-    svg.append(el("line", { class: v ? "grid" : "zero", x1: x(v), x2: x(v), y1: 0, y2: H - 36 }));
-    svg.append(el("text", { class: "muted", x: x(v), y: H - 22, "text-anchor": "middle", text: (v > 0 ? "+" : "") + +v.toFixed(2) }));
-  });
-  svg.append(el("text", { class: "muted", x: x(-bound), y: H - 4, text: "← 앞 모델이 정확" }));
-  svg.append(el("text", { class: "muted", x: x(bound), y: H - 4, "text-anchor": "end", text: "뒤 모델이 정확 →" }));
+  const left = narrow ? 0 : 150, right = 44, barH = 14, gap = 4;
+  const groupH = (narrow ? 20 : 0) + 2 * barH + gap + 18, H = items.length * groupH + 36;
+  const max = Math.ceil(Math.max(...items.flatMap(d => d.series.map(s => s.ci[1]))));
+  const x = v => left + (v / max) * (W - left - right);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "모델별 CER과 95% 신뢰구간" });
+  for (let v = 0; v <= max; v++) {
+    svg.append(el("line", { class: v ? "grid" : "zero", x1: x(v), x2: x(v), y1: 0, y2: H - 32 }));
+    svg.append(el("text", { class: "muted", x: x(v), y: H - 18, "text-anchor": "middle", text: `${v}` }));
+  }
+  svg.append(el("text", { class: "muted", x: x(max / 2), y: H - 2, "text-anchor": "middle", text: "CER (%), 낮을수록 정확" }));
   items.forEach((d, i) => {
-    const top = i * rowH + (narrow ? 20 : 6);
-    const g = el("g");
-    g.append(el("text", { x: 0, y: narrow ? top - 4 : top + 18, text: d.label }));
+    const top = i * groupH + (narrow ? 20 : 4);
+    svg.append(el("text", { x: 0, y: narrow ? top - 6 : top + barH + 6, text: d.label }));
     d.series.forEach((s, k) => {
-      const y = top + 8 + k * 16;
-      g.append(el("line", { x1: x(s.ci[0]), x2: x(s.ci[1]), y1: y, y2: y, stroke: "var(--ink)", "stroke-width": 2 }));
-      g.append(el("circle", { cx: x(s.value), cy: y, r: 5, fill: k ? "var(--bg)" : "var(--ink)", stroke: "var(--ink)", "stroke-width": 2 }));
+      const y = top + k * (barH + gap), mid = y + barH / 2, g = el("g");
+      g.append(el("rect", { x: x(0), y, width: x(s.value) - x(0), height: barH, fill: d.color, "fill-opacity": k ? 0.4 : 1 }));
+      const whisker = el("g", { stroke: "var(--ink)", "stroke-width": 1.5 });
+      whisker.append(el("line", { x1: x(s.ci[0]), x2: x(s.ci[1]), y1: mid, y2: mid }));
+      s.ci.forEach(v => whisker.append(el("line", { x1: x(v), x2: x(v), y1: mid - 4, y2: mid + 4 })));
+      g.append(whisker);
+      g.append(el("text", { x: x(s.ci[1]) + 6, y: mid + 4, text: s.value.toFixed(2) }));
+      hover(g, s.tip);
+      svg.append(g);
     });
-    hover(g, d.tip);
-    svg.append(g);
   });
   host.replaceChildren(svg);
 }
@@ -203,70 +206,6 @@ function board(D) {
   show("cer_noparen");
 }
 
-/* ---------- utterance explorer ---------- */
-/* Marks come from the scorer: real errors, notation-only differences, missing text. */
-function marked(hyp, [bad, form, gaps]) {
-  const frag = document.createDocumentFragment();
-  const chars = [...hyp], wrong = new Set(bad), same = new Set(form), missing = new Set(gaps);
-  const kind = k => (wrong.has(k) ? "mark" : same.has(k) ? "u" : "");
-  let run = "", current = "";
-  const flush = () => {
-    if (run) frag.append(current ? el(current, { text: run }) : document.createTextNode(run));
-    run = "";
-  };
-  for (let k = 0; k <= chars.length; k++) {
-    if (missing.has(k)) { flush(); frag.append(el("i", { class: "gap", title: "빠진 글자", text: "‸" })); }
-    if (k === chars.length) break;
-    if (kind(k) !== current) { flush(); current = kind(k); }
-    run += chars[k];
-  }
-  flush();
-  return frag;
-}
-
-function explorer(D) {
-  const spreadOf = u => Math.max(...MODELS.map(m => u.num[m])) - Math.min(...MODELS.map(m => u.num[m]));
-  const state = { filter: "diff", query: "", shown: 5 };
-  const FILTERS = {
-    diff: ["2B와 large-v3가 갈린 것", u => u.num.cohere2b !== u.num.whisper_v3],
-    big: ["모델 간 차이가 큰 것", u => spreadOf(u) >= 0.05],
-    particle: ["조사·어미에서 갈림", u => u.type === "particle"],
-    word: ["단어에서 갈림", u => u.type === "word"],
-    number: ["숫자 표기만 다른 곳이 있는 것", u => MODELS.some(m => u.marks[m][1].length)],
-    gloss: ["괄호 병기에서 갈림", u => u.type === "gloss"],
-    all: ["전체", () => true],
-  };
-  const sel = $("filter"), q = $("query"), host = $("utts"), more = $("more");
-  for (const [k, [label, fn]] of Object.entries(FILTERS))
-    sel.append(el("option", { value: k, text: `${label} (${D.utts.filter(fn).length})` }));
-
-  function render() {
-    const fn = FILTERS[state.filter][1];
-    const list = D.utts.filter(u => fn(u) && (!state.query ||
-      u.ref.includes(state.query) || u.id.includes(state.query) || MODELS.some(m => u.pred[m].includes(state.query))))
-      .sort((a, b) => spreadOf(b) - spreadOf(a) || b.spread - a.spread || a.id.localeCompare(b.id));
-    $("count").textContent = `${list.length}개 중 ${Math.min(state.shown, list.length)}개 표시`;
-    host.replaceChildren(...list.slice(0, state.shown).map(u => {
-      const box = el("div", { class: "utt" });
-      box.append(el("p", { class: "file", text: `FLEURS ko_kr test/${u.id}.wav, 문장 id ${u.sid}, ${u.dur.toFixed(1)}초` }));
-      box.append(el("audio", { controls: "", preload: "none", src: `audio/${u.id}.mp3`, "aria-label": `음성: ${u.ref}` }));
-      box.append(el("div", { class: "line" }, el("b", { text: "정답" }), el("div", { text: u.ref })));
-      MODELS.forEach(m => {
-        const name = el("b", {}, el("span", { class: `key ${family(m)}` }), NAME[m],
-          el("span", { class: "cer", text: `CER ${pct(u.cer[m], 1)}%` }));
-        if (u.num[m] !== u.cer[m]) name.append(el("span", { class: "cer", text: `숫자 TN ${pct(u.num[m], 1)}%` }));
-        box.append(el("div", { class: "line" }, name, el("div", {}, marked(u.pred[m], u.marks[m]))));
-      });
-      return box;
-    }));
-    more.hidden = list.length <= state.shown;
-  }
-  sel.addEventListener("change", () => { state.filter = sel.value; state.shown = 5; render(); });
-  q.addEventListener("input", () => { state.query = q.value.trim(); state.shown = 5; render(); });
-  more.addEventListener("click", () => { state.shown += 10; render(); });
-  render();
-}
-
 /* ---------- page ---------- */
 const RULES = [
   ["cer_noparen", "기본 CER", "괄호 속 영문, 문장부호, 띄어쓰기를 뺀 음절 단위"],
@@ -304,9 +243,9 @@ fetch("data.json").then(r => r.json()).then(D => {
 
   const of = metric => D.pairs.filter(p => p.metric === metric);
   const all = of("cer_noparen"), num = of("cer_numnorm"), plain = of("cer_plain");
-  const range = p => `${pct(p.diff)} (${pct(p.ci[0])} ~ ${pct(p.ci[1])})`;
+  const range = p => `${p.diff > 0 ? "+" : ""}${pct(p.diff)} (${pct(p.ci[0])} ~ ${pct(p.ci[1])})`;
   const label = p => `${SHORT[p.a]} − ${SHORT[p.b]}`;
-  table($("t-pairs"), ["모델 쌍", "정규화 없음, 100글자당 (95% 구간)", "숫자 TN 적용", "숫자·영어 없는 257발화"],
+  table($("t-pairs"), ["비교 (앞 − 뒤)", "정규화 없음", "숫자 TN 적용", "숫자·영어 없는 257발화"],
     all.map((p, i) => [label(p), range(p), range(num[i]), range(plain[i])]));
 
   matrix($("m-cats"), Object.entries(CATS).map(([key, name]) => ({
@@ -357,10 +296,17 @@ fetch("data.json").then(r => r.json()).then(D => {
       label: NAME[m], color: color(m), value: S[m].long_cpu_s, text: `${S[m].long_cpu_s.toFixed(0)}초`,
       tip: `${NAME[m]}\n3분 녹음, CPU ${S[m].long_cpu_s.toFixed(1)}초`,
     })), { fmt: v => Math.round(v), labelWidth: 120, label: "3분 녹음의 CPU 처리 시간" });
-    forest($("c-pairs"), all.map((p, i) => ({
-      label: label(p),
-      series: [p, num[i]].map(q => ({ value: q.diff * 100, ci: q.ci.map(v => v * 100) })),
-      tip: `${NAME[p.a]} − ${NAME[p.b]}\n정규화 없음 ${range(p)}\n숫자 TN ${range(num[i])}`,
+    modelBars($("c-models"), MODELS.map(m => ({
+      label: NAME[m], color: color(m),
+      series: [["cer_noparen", "정규화 없음"], ["cer_numnorm", "숫자 TN 적용"]].map(([key, name]) => {
+        const v = D.ci[key][m];
+        return {
+          value: v.value * 100, ci: v.ci.map(u => u * 100),
+          tip: `${NAME[m]}, ${name}
+CER ${pct(v.value)}%
+95% 신뢰구간 ${pct(v.ci[0])} ~ ${pct(v.ci[1])}`,
+        };
+      }),
     })));
   }
   draw();
@@ -377,5 +323,4 @@ fetch("data.json").then(r => r.json()).then(D => {
     clearTimeout(timer);
     timer = setTimeout(() => { draw(); scrollHints(); }, 150);
   });
-  explorer(D);
 });
