@@ -23,7 +23,7 @@ def main():
     with open(ROOT / "results/compare.csv", encoding="utf-8-sig", newline="") as f:
         compare = list(csv.DictReader(f))
     utts = [{
-        "id": r["utt_id"], "ref": r["text"], "type": r["error_type"], "spread": float(r["cer_spread"]),
+        "id": r["utt_id"], "sid": int(r["sentence_id"]), "dur": float(r["duration"]), "ref": r["text"], "type": r["error_type"], "spread": float(r["cer_spread"]),
         "pred": {m: r[f"pred_{m}"] for m in MODELS}, "cer": {m: float(r[f"cer_{m}"]) for m in MODELS},
         "num": {m: float(r[f"cer_numnorm_{m}"]) for m in MODELS},
         "marks": {m: highlight(r["text"], r[f"pred_{m}"]) for m in MODELS},

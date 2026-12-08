@@ -1,4 +1,4 @@
-# Transcribe 2 한국어 벤치마크
+# 한국어 음성인식 벤치마크: Cohere Transcribe 2와 Whisper
 
 Cohere Transcribe 2 (2B, Nano)와 Whisper (large-v3, large-v3-turbo)를 FLEURS 한국어 test 382발화로 비교합니다.
 
