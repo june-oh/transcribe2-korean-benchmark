@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transcribe 2 한국어 벤치마크</title>
+  <meta name="description" content="Cohere Transcribe 2와 Whisper를 FLEURS 한국어 382발화로 직접 비교한 결과">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Cohere Transcribe 2는 한국어에서 Whisper보다 나은가</h1>
+  <p class="sub">FLEURS 한국어 test 382발화(80분, 낭독)를 RTX 4090과 i7-14700K에서 직접 돌렸습니다. 2026년 12월 9일 측정.</p>
+  <ul class="answer">
+    <li>2B는 Whisper large-v3보다 정확합니다. 글자 오류율(CER)은 1.63% 대 2.50%이고 숫자·영어가 없는 문장에서도 1.07% 대 1.51%입니다.</li>
+    <li>Nano가 turbo보다 앞서는 부분은 숫자·영어 표기에 몰려 있습니다. 전체는 2.30% 대 2.93%지만 숫자·영어가 없는 문장에서는 1.63% 대 1.56%로 차이가 없습니다.</li>
+    <li>2B와 large-v3의 차이는 조사에서 나지 않습니다. 두 모델의 오류 차이 약 150글자 가운데 조사·어미는 9글자입니다. 단어가 59글자, 숫자 표기가 68글자인데 숫자 쪽은 대부분 ‘30’을 ‘삼십’으로 적은 것 같은 표기 차이입니다.</li>
+    <li>CPU에서는 Nano가 가장 빠릅니다. 3분 녹음에 Nano 6초, 2B 19초, turbo 38초, large-v3 67초가 걸렸습니다. GPU에서는 짧은 발화를 한 건씩 처리할 때 turbo가, 3분 녹음을 통째로 처리할 때 Nano가 가장 빠릅니다.</li>
+  </ul>
+</header>
+<main>
+  <h2>한눈에 보기</h2>
+  <p class="note">CER은 낮을수록, 속도는 높을수록, 메모리와 시간은 낮을수록 좋습니다. 열마다 가장 좋은 값을 굵게 표시했습니다.</p>
+  <div class="scroll" id="t-summary"></div>
+
+  <h2>정확도</h2>
+  <p>아래 표의 ‘자모’는 자모 단위 오류율, ‘문장’은 한 글자라도 틀린 발화의 비율입니다. 채점 방식에 따라 수치는 크게 달라지지만 2B는 어느 방식에서도 가장 낮습니다. 버튼으로 바꿔 볼 수 있습니다. Cohere 발표값은 ‘Whisper 정규화 CER’에 ▼로 표시했습니다. 이 방식으로 재면 Cohere 모델은 발표값보다 낮거나 비슷하고(2.28 → 1.98, 2.67 → 2.60), Whisper 모델은 높게 나옵니다(2.69 → 2.92, 2.68 → 3.34).</p>
+  <div class="controls" id="rules" role="group" aria-label="채점 방식"></div>
+  <p class="note" id="rule-note"></p>
+  <div class="legend">
+    <span><span class="key" style="background:var(--cohere)"></span>Cohere</span>
+    <span><span class="key" style="background:var(--whisper)"></span>Whisper</span>
+    <span>선: 95% 신뢰구간</span>
+    <span id="card-key">▼ Cohere 발표값</span>
+  </div>
+  <div id="c-cer"></div>
+  <div class="scroll" id="t-rules"></div>
+
+  <h3>두 모델의 차이는 우연인가</h3>
+  <p>CER 차이를 %p로 그렸습니다. 선이 0에 걸치면 이 데이터만으로는 우열을 말하기 어렵습니다. 같은 문장을 여러 사람이 읽었기 때문에 문장 270개를 단위로 10,000번 다시 뽑았습니다.</p>
+  <h3>전체 382발화</h3>
+  <div id="c-pairs"></div>
+  <h3>숫자·영어가 없는 257발화</h3>
+  <div id="c-pairs-plain"></div>
+
+  <h2>어디서 틀리나</h2>
+  <p>2B와 large-v3의 차이는 숫자 표기와 단어에서 납니다. 숫자 오류는 대부분 정답의 ‘30’을 ‘삼십’으로 적은 것 같은 표기 차이라, 잘못 알아들었다고 보기 어렵습니다. 가장 많은 ‘괄호 속 영문 병기’는 네 모델이 거의 같고, 주 지표에서는 뺐습니다.</p>
+  <p class="note">띄어쓰기와 문장부호를 뺀 글자 오류를 자동으로 분류했습니다. 여기서는 괄호 속 영문 병기도 따로 셉니다. 조사·어미는 형태소 분석기(Kiwi)의 품사로 가렸습니다. 자동 분류라 경계가 애매한 경우가 있습니다.</p>
+  <div class="panels" id="c-cats"></div>
+  <div class="scroll" id="t-cats"></div>
+
+  <h2>직접 들어 보기</h2>
+  <p>정답과 네 모델의 출력입니다. 색칠한 글자는 정답과 다른 곳이고, ‸ 표시는 글자가 빠진 곳입니다. 띄어쓰기, 문장부호, 괄호 속 영문은 비교하지 않았습니다. 모델 간 차이가 큰 발화부터 나옵니다.</p>
+  <div class="controls">
+    <select id="filter" aria-label="발화 고르기"></select>
+    <input id="query" type="search" placeholder="문장 검색" aria-label="문장 검색">
+  </div>
+  <p class="note" id="count" aria-live="polite"></p>
+  <div id="utts"></div>
+  <div class="controls"><button type="button" id="more">20개 더 보기</button></div>
+
+  <h2>속도와 자원</h2>
+  <p>속도 순위는 돌리는 방식에 따라 바뀝니다. GPU에서 짧은 발화를 한 건씩 처리하면 turbo, 16건씩 묶으면 Nano와 turbo가 비슷합니다. 3분 녹음은 GPU에서도 Nano가 가장 빠르고 CPU에서는 Nano가 크게 앞섭니다. Cohere가 발표한 속도는 vLLM 서빙 기준이라 여기서는 확인하지 않았습니다.</p>
+  <div id="c-scatter"></div>
+  <div class="panels" id="c-speed"></div>
+  <div class="scroll" id="t-speed"></div>
+  <p class="note">GPU 속도는 3회 측정의 중앙값입니다. CPU 속도는 고정한 50발화를 8스레드 float32로 1회 잰 값입니다. 전력량은 화면 출력과 함께 쓰는 GPU에서 잰 대략값입니다. Nano의 3분 녹음은 28스레드로 늘려도 4.9초였습니다. 속도는 transformers 기준이며 vLLM, faster-whisper 같은 전용 런타임을 쓰면 달라집니다.</p>
+
+  <h2>출력 안정성과 부가 기능</h2>
+  <ul>
+    <li>16건씩 묶어 처리하면 일부 발화의 출력이 한 건씩 처리할 때와 달라집니다(모델에 따라 5~31발화).</li>
+    <li>언어를 지정하지 않고 자동 감지해도 Cohere 모델의 CER은 거의 같았습니다.</li>
+    <li>clean 모드로 바뀐 발화는 4~5개뿐입니다. 낭독에는 군말이 거의 없어 군말 제거 성능은 이 데이터로 평가할 수 없습니다.</li>
+  </ul>
+  <div class="scroll" id="t-stability"></div>
+
+  <h2>측정 방법</h2>
+  <dl>
+    <dt>데이터</dt><dd>FLEURS ko_kr test 382발화, 270문장, 80.1분. 길이 중앙값 12.3초, 최대 25.8초.</dd>
+    <dt>모델</dt><dd>CohereLabs/cohere-transcribe-2.0, cohere-transcribe-2.0-nano, openai/whisper-large-v3, whisper-large-v3-turbo. 버전은 runs.json에 적었습니다.</dd>
+    <dt>설정</dt><dd>언어 ko 지정, greedy, verbatim, GPU bfloat16, CPU float32. transformers 5.28.0.dev0, torch 2.11.0.</dd>
+    <dt>정답</dt><dd>FLEURS의 raw_transcription. 따옴표 이스케이프만 풀었습니다.</dd>
+    <dt>정규화</dt><dd>NFKC, 소문자, 문장부호 제거. 소수점과 %는 남깁니다. 숫자 읽기 변환은 하지 않았습니다.</dd>
+    <dt>주 지표</dt><dd>괄호 속 영문 병기, 문장부호, 띄어쓰기를 뺀 CER. 처음에는 병기를 포함해 재려 했으나, 읽지 않는 영문이 오류의 대부분을 차지해 바꿨습니다. 병기가 있는 40발화에서 2B가 라틴 단어를 출력한 것은 2발화뿐이었습니다.</dd>
+    <dt>비율</dt><dd>전체 오류 수를 전체 정답 길이로 나눈 값입니다.</dd>
+    <dt>시간</dt><dd>전처리, 생성, 디코딩을 잽니다. 모델 로드와 파일 읽기는 뺍니다. 워밍업은 버립니다.</dd>
+    <dt>3분 녹음</dt><dd>FLEURS 발화를 0.5초 간격으로 이어 붙였습니다. Whisper는 순차 long-form, Cohere는 35초 자동 분할을 씁니다.</dd>
+  </dl>
+
+  <h2>이 결과로 말할 수 없는 것</h2>
+  <ul>
+    <li>대화, 회의, 통화, 잡음 환경의 성능. FLEURS는 한 사람이 문장을 읽은 녹음입니다.</li>
+    <li>발표값의 정확한 재현. Cohere의 정규화 규칙은 모델 카드에 없었습니다.</li>
+    <li>화자 구분, 실시간 처리, 단어 타임스탬프의 정확도. 측정하지 않았습니다.</li>
+    <li>숫자를 아라비아 숫자와 한글 중 무엇으로 쓰는지는 오류로 셉니다. 표기 차이와 인식 실패가 섞여 있습니다.</li>
+  </ul>
+
+  <h2>원본 파일</h2>
+  <ul>
+    <li><a href="files/predictions.jsonl">predictions.jsonl</a>: 모든 실행의 모델 출력 원문</li>
+    <li><a href="files/runs.json">runs.json</a>: 실행별 설정, 장비, 속도, 메모리</li>
+    <li><a href="files/summary.csv">summary.csv</a>: 모델별 요약</li>
+    <li><a href="files/compare.csv">compare.csv</a>: 발화별로 네 모델 출력을 나란히</li>
+    <li><a href="files/scores_utterance.csv">scores_utterance.csv</a>: 발화·정규화·지표별 점수</li>
+    <li><a href="files/errors.csv">errors.csv</a>: 분류한 오류 조각</li>
+  </ul>
+</main>
+<footer>
+  <p>음성과 정답 문장: <a href="https://huggingface.co/datasets/google/fleurs">FLEURS</a> (Google, CC BY 4.0). 음성은 MP3로 변환했습니다. 발표값: <a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0">Cohere Transcribe 2 모델 카드</a>. 이 페이지는 Cohere, OpenAI와 관련이 없습니다.</p>
+  <p><a href="https://github.com/june-oh/transcribe2-korean-benchmark">코드와 재현 방법</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

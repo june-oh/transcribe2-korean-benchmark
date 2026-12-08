@@ -1,0 +1,51 @@
+"""Builds docs/data.json, docs/audio/*.mp3 and the downloadable result files."""
+import csv
+import json
+import shutil
+import subprocess
+
+from common import AUDIO_DIR, MODELS, RAW, ROOT, load_rows
+
+DOCS = ROOT / "docs"
+REPORTED = {"cohere2b": 2.28, "nano": 2.67, "whisper_v3": 2.69, "whisper_turbo": 2.68}  # model card, FLEURS ko
+
+
+def main():
+    stats = json.loads((ROOT / "results/stats.json").read_text(encoding="utf-8"))
+    with open(ROOT / "results/compare.csv", encoding="utf-8-sig", newline="") as f:
+        compare = list(csv.DictReader(f))
+    utts = [{
+        "id": r["utt_id"], "ref": r["text"], "type": r["error_type"], "spread": float(r["cer_spread"]),
+        "pred": {m: r[f"pred_{m}"] for m in MODELS}, "cer": {m: float(r[f"cer_{m}"]) for m in MODELS},
+    } for r in compare]
+    data = {
+        "summary": {row["model"]: row for row in stats["summary"]},
+        "ci": stats["ci"], "pairs": stats["pairs"], "categories": stats["categories"],
+        "reported": REPORTED, "utts": utts,
+    }
+    DOCS.mkdir(exist_ok=True)
+    (DOCS / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (DOCS / ".nojekyll").write_text("")
+
+    audio = DOCS / "audio"
+    audio.mkdir(exist_ok=True)
+    for row in load_rows():
+        target = audio / f"{row['utt_id']}.mp3"
+        if not target.exists():
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(AUDIO_DIR / f"{row['utt_id']}.wav"),
+                            "-ac", "1", "-b:a", "40k", str(target)], check=True)
+
+    files = DOCS / "files"
+    files.mkdir(exist_ok=True)
+    for name in ["summary.csv", "compare.csv", "scores_utterance.csv", "errors.csv"]:
+        shutil.copy(ROOT / "results" / name, files / name)
+    with open(files / "predictions.jsonl", "w", encoding="utf-8") as out:
+        for d in sorted(RAW.iterdir()):
+            out.write((d / "predictions.jsonl").read_text(encoding="utf-8"))
+    runs = [json.loads((d / "run.json").read_text(encoding="utf-8")) for d in sorted(RAW.iterdir())]
+    (files / "runs.json").write_text(json.dumps(runs, ensure_ascii=False, indent=1), encoding="utf-8")
+    print("utterances", len(utts), "runs", len(runs))
+
+
+if __name__ == "__main__":
+    main()
