@@ -151,7 +151,7 @@ function App() {
     document.documentElement.dataset.theme = mode;
     try { localStorage.setItem('theme', mode); } catch { /* private mode */ }
   }, [mode]);
-  useEffect(() => { fetch('data.json').then((r) => r.json()).then((d) => setUtts(d.utts)); }, []);
+  useEffect(() => { fetch('data.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => setUtts(d.utts)); }, []);
   const wrap = (node) => <Theme theme={neutralTheme} mode={mode}>{node}</Theme>;
   return (
     <>

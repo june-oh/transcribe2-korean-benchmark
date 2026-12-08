@@ -220,6 +220,7 @@ svg text.muted { fill: var(--ink-2); }
 .board svg text, .pair svg text { stroke: none; }
 svg .grid { stroke: var(--rule); stroke-width: 1; }
 svg .zero { stroke: var(--ink-2); stroke-width: 1; }
+@media (hover: none), (pointer: coarse) { #tip { display: none !important; } }
 #tip {
   position: fixed; pointer-events: none; z-index: 10; background: var(--ink); color: var(--bg);
   font-size: 12px; line-height: 1.5; padding: 8px 12px; border-radius: 8px; white-space: pre; display: none;

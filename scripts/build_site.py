@@ -1,5 +1,6 @@
 """Builds docs/data.json, docs/audio/*.mp3 and the downloadable result files."""
 import csv
+import hashlib
 import json
 import re
 import shutil
@@ -17,6 +18,17 @@ def highlight(ref, hyp):
     raw, _ = numnorm.marks(ref, hyp, numbers=False)
     bad, gaps = numnorm.marks(ref, hyp, numbers=True)
     return [bad, sorted(set(raw) - set(bad)), gaps]
+
+
+def stamp_assets():
+    """Put a content hash on script and style links so a phone does not keep running an old file."""
+    page = DOCS / "index.html"
+    html = page.read_bytes().decode("utf-8")
+    for name in ["style.css", "ui.css", "app.js", "ui.js"]:
+        # splitlines makes the hash the same whether git checked the file out with CRLF or LF
+        digest = hashlib.sha256(b"\n".join((DOCS / name).read_bytes().splitlines())).hexdigest()[:8]
+        html = re.sub(rf'((?:href|src)="){re.escape(name)}(\?v=\w+)?"', rf'\g<1>{name}?v={digest}"', html)
+    page.write_bytes(html.encode("utf-8"))
 
 
 def main():
@@ -72,6 +84,7 @@ def main():
     (files / "runs.json").write_text(json.dumps(runs, ensure_ascii=False, indent=1), encoding="utf-8")
     for name in ["features.json", "kocer.json", "kocer_utterance.csv", "gloss_count.json"]:
         shutil.copy(ROOT / "results" / name, files / name)
+    stamp_assets()
     print("utterances", len(utts), "runs", len(runs))
 
 

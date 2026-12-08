@@ -23,21 +23,19 @@ function el(tag, attrs = {}, ...children) {
 const tip = el("div", { id: "tip", role: "tooltip" });
 document.body.append(tip);
 const hideTip = () => (tip.style.display = "none");
-function showTip(e, text) {
-  tip.textContent = text;
-  tip.style.display = "block";
-  tip.style.left = Math.max(8, Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8)) + "px";
-  tip.style.top = e.clientY + 14 + "px";
-}
-/* Mouse: follows the pointer. Touch has no "leave", so a tap shows it and any scroll or other tap removes it. */
+/* Tooltips are for a mouse only. On touch screens they stuck to the page, and every value is also on the chart or in a table. */
+const canHover = matchMedia("(hover: hover) and (pointer: fine)");
 function hover(node, text) {
-  node.dataset.tip = "";
-  node.addEventListener("pointermove", e => { if (e.pointerType === "mouse") showTip(e, text); });
-  node.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hideTip(); });
-  node.addEventListener("click", e => showTip(e, text));
+  node.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse" || !canHover.matches) return;
+    tip.textContent = text;
+    tip.style.display = "block";
+    tip.style.left = Math.max(8, Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8)) + "px";
+    tip.style.top = e.clientY + 14 + "px";
+  });
+  node.addEventListener("pointerleave", hideTip);
 }
 addEventListener("scroll", hideTip, { passive: true, capture: true });
-addEventListener("pointerdown", e => { if (!e.target.closest("[data-tip]")) hideTip(); });
 
 function niceMax(v) {
   const step = Math.pow(10, Math.floor(Math.log10(v)));
@@ -346,7 +344,7 @@ const CATS = {
   word: "단어", particle: "조사·어미", number: "숫자 표기", latin: "영문 표기", gloss: "괄호 속 영문 병기",
 };
 
-fetch("data.json").then(r => r.json()).then(D => {
+fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(D => {
   const S = D.summary;
   const col = key => MODELS.map(m => S[m][key]);
   board(D);
