@@ -1,7 +1,7 @@
 // Astryx components for the parts of the page that need controls: theme switch and the sample browser.
 import '@astryxdesign/core/astryx.css';
 import '@astryxdesign/theme-neutral/theme.css';
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { Theme } from '@astryxdesign/core/theme';
@@ -10,6 +10,8 @@ import { Blockquote } from '@astryxdesign/core/Blockquote';
 import { Selector } from '@astryxdesign/core/Selector';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { Button } from '@astryxdesign/core/Button';
+import { CodeBlock } from '@astryxdesign/core/CodeBlock';
+import snippets from './snippets.json';
 import { neutralTheme } from '@astryxdesign/theme-neutral/built';
 
 const MODELS = ['cohere2b', 'nano', 'whisper_v3', 'whisper_turbo'];
@@ -144,6 +146,13 @@ function ThemeToggle({ isDark, onChange }) {
   );
 }
 
+/* The same code that scripts/run_snippets.py executes. */
+function Snippets({ blocks }) {
+  return blocks.map(([title, code]) => (
+    <CodeBlock key={title} title={title} code={code} language="python" size="sm" width="100%" />
+  ));
+}
+
 function App() {
   const [mode, setMode] = useState(document.documentElement.dataset.theme || 'light');
   const [utts, setUtts] = useState(null);
@@ -158,9 +167,14 @@ function App() {
       {createPortal(<ThemeToggle isDark={mode === 'dark'} onChange={(on) => setMode(on ? 'dark' : 'light')} />,
         document.getElementById('theme-slot'))}
       {utts && createPortal(wrap(<Explorer utts={utts} />), document.getElementById('explorer'))}
+      {['cohere', 'whisper'].map((family) => (
+        <Fragment key={family}>
+          {createPortal(wrap(<Snippets blocks={snippets[family]} />), document.getElementById(`code-${family}`))}
+        </Fragment>
+      ))}
     </>
   );
 }
 
-document.getElementById('explorer').textContent = '';
+for (const id of ['explorer', 'code-cohere', 'code-whisper']) document.getElementById(id).textContent = '';
 createRoot(document.getElementById('ui-root')).render(<App />);

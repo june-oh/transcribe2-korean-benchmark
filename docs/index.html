@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
   <link rel="stylesheet" href="ui.css?v=7a502404">
-  <link rel="stylesheet" href="style.css?v=d93830b8">
+  <link rel="stylesheet" href="style.css?v=c8d64b57">
 </head>
 <body>
 <header id="top" class="wrap">
@@ -196,13 +196,16 @@
       </div>
     </div>
     <figure class="chunks">
-      <figcaption>긴 음성을 나눠 처리하는 순서</figcaption>
-      <div class="flow"><b>Whisper</b><span class="whisper">30초 창 1</span><em>다음</em><span class="whisper">30초 창 2</span><em>다음</em><span class="whisper">…</span></div>
-      <p class="note">앞 창에서 나온 타임스탬프로 다음 창의 시작점을 정하므로 차례대로 처리합니다.</p>
-      <div class="flow"><b>Transcribe 2</b><span class="stack"><span class="cohere">조각 1</span><span class="cohere">조각 2</span><span class="cohere">…</span></span><em>이어 붙임</em></div>
-      <p class="note">35초를 넘으면 조용한 지점에서 잘라 여러 조각을 한 번에 처리한 뒤 이어 붙입니다.</p>
+      <figcaption>같은 3분 파일(176초)을 자르고 처리하는 방식</figcaption>
+      <ul class="legend" aria-label="범례">
+        <li><i class="swatch whisper"></i>Whisper 창에서 글을 가져간 구간</li>
+        <li><i class="swatch again"></i>다음 창이 다시 읽는 구간</li>
+        <li><i class="swatch cohere"></i>Transcribe 2 조각</li>
+      </ul>
+      <div id="d-chunks"></div>
     </figure>
-    <p class="note">Whisper도 pipeline의 chunk_length_s를 쓰면 조각을 묶어 처리할 수 있습니다. 이 방식은 재지 않았고, 재면 긴 녹음의 차이가 줄 수 있습니다.</p>
+    <p>Whisper는 30초 창을 <b>9번 차례대로</b> 처리합니다. 앞 창에서 마지막으로 적은 지점에서 다음 창을 시작하므로, 앞 창이 끝나기 전에는 다음 창을 알 수 없고 일부 구간은 두 번 읽습니다. Transcribe 2는 조용한 지점에서 <b>겹치지 않는 6조각</b>으로 잘라 한 번에 처리하고 글을 이어 붙입니다.</p>
+    <p class="note">위치는 이 파일에서 실제로 뽑은 값입니다(Whisper는 turbo 기준, 모델 출력에 따라 달라집니다). Whisper도 pipeline의 chunk_length_s를 쓰면 조각을 묶어 처리할 수 있습니다. 이 방식은 재지 않았고, 재면 긴 녹음의 속도 차이가 줄 수 있습니다.</p>
 
     <h3 id="rate">짧은 발화: 처리 속도</h3>
     <p class="note">RTFx는 음성 길이를 처리 시간으로 나눈 값입니다. 20이면 1시간 음성을 3분에 처리합니다. 길수록 빠릅니다.</p>
@@ -253,20 +256,9 @@
 
     <h3>호출 코드</h3>
     <h4>Transcribe 2</h4>
-    <pre><code>model_id = "CohereLabs/cohere-transcribe-2.0"
-processor = AutoProcessor.from_pretrained(model_id)
-model = AutoModelForSpeechSeq2Seq.from_pretrained(model_id, device_map="auto")
-
-inputs = processor.apply_transcription_request(audio, language="ko")
-inputs = inputs.to(model.device, dtype=model.dtype)
-tokens = model.generate(**inputs)
-text = processor.decode(tokens, skip_special_tokens=True,
-                        audio_chunk_index=inputs["audio_chunk_index"])</code></pre>
+    <div class="codes" id="code-cohere"><p class="note">코드는 자바스크립트로 불러옵니다.</p></div>
     <h4>Whisper</h4>
-    <pre><code>pipe = pipeline("automatic-speech-recognition",
-                "openai/whisper-large-v3-turbo", device=0)
-text = pipe(audio, generate_kwargs={"language": "ko"})["text"]
-# 단어 타임스탬프: pipe(audio, return_timestamps="word", ...)</code></pre>
+    <div class="codes" id="code-whisper"><p class="note">코드는 자바스크립트로 불러옵니다.</p></div>
     <p class="note">audio는 16 kHz 모노 배열입니다. Transcribe 2는 측정 시점에 transformers 개발 브랜치(5.28.0.dev0)와 Python 3.11 이상이 필요합니다.</p>
 
     <h3 id="output">받아쓴 글의 모양</h3>
@@ -280,12 +272,12 @@ text = pipe(audio, generate_kwargs={"language": "ko"})["text"]
       <table class="features">
         <thead><tr><th scope="col">기능</th><th scope="col">Transcribe 2</th><th scope="col">Whisper</th></tr></thead>
         <tbody>
-          <tr><th scope="row">언어 자동 감지</th><td>language=None, 감지한 언어는 알려주지 않음</td><td>지원, 감지한 언어 코드 확인 가능</td></tr>
-          <tr><th scope="row">긴 음성</th><td>35초 넘으면 자동 분할</td><td>return_timestamps=True 필요</td></tr>
-          <tr><th scope="row">단어 타임스탬프</th><td>지원 (정렬 함수 한 번 더 호출)</td><td>return_timestamps="word"</td></tr>
-          <tr><th scope="row">군말 제거</th><td>transcript_mode="clean"</td><td>없음</td></tr>
-          <tr><th scope="row">용어 힌트</th><td>없음</td><td>prompt_ids</td></tr>
-          <tr><th scope="row">영어로 번역</th><td>없음</td><td>task="translate"</td></tr>
+          <tr><th scope="row">언어 자동 감지</th><td><code>language=None</code>, 감지한 언어는 알려주지 않음</td><td>지원, 감지한 언어 코드 확인 가능</td></tr>
+          <tr><th scope="row">긴 음성</th><td>35초 넘으면 자동 분할</td><td><code>return_timestamps=True</code> 필요</td></tr>
+          <tr><th scope="row">단어 타임스탬프</th><td>지원 (정렬 함수 한 번 더 호출)</td><td><code>return_timestamps="word"</code></td></tr>
+          <tr><th scope="row">군말 제거</th><td><code>transcript_mode="clean"</code></td><td>없음</td></tr>
+          <tr><th scope="row">용어 힌트</th><td>없음</td><td><code>prompt_ids</code></td></tr>
+          <tr><th scope="row">영어로 번역</th><td>없음</td><td><code>task="translate"</code></td></tr>
           <tr><th scope="row">화자 구분, 실시간</th><td>없음</td><td>없음</td></tr>
           <tr><th scope="row">지원 언어</th><td>14개</td><td>약 100개</td></tr>
           <tr><th scope="row">라이선스</th><td>Apache 2.0</td><td>large-v3 Apache 2.0, turbo MIT</td></tr>
@@ -359,7 +351,7 @@ text = pipe(audio, generate_kwargs={"language": "ko"})["text"]
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
 </a>
 <div id="ui-root"></div>
-<script src="app.js?v=6779bc47"></script>
-<script src="ui.js?v=1e49dacf"></script>
+<script src="app.js?v=81733f95"></script>
+<script src="ui.js?v=eada315f"></script>
 </body>
 </html>

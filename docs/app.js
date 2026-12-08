@@ -264,6 +264,44 @@ function chooser(buttons, host, S, options) {
   return draw;
 }
 
+/* Where each family cuts the long clip, on one time axis. Rows are processing steps. */
+function chunkDiagram(host, data) {
+  const W = Math.max(host.clientWidth, 280), L = 8, R = 8, rowH = 22, barH = 16;
+  const total = data.audio_s, x = t => L + (Math.min(t, total) / total) * (W - L - R);
+  const starts = data.whisper_window_starts_s, lengths = data.cohere_chunks_s;
+  const topW = 28, bottomW = topW + starts.length * rowH, topC = bottomW + 52, axis = topC + barH + 12;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${axis + 24}`, role: "img",
+    "aria-label": `Whisper는 30초 창 ${starts.length}개를 차례대로, Transcribe 2는 ${lengths.length}조각을 한 번에 처리` });
+  for (let t = 0; t <= 150; t += 30) {
+    svg.append(el("line", { class: "grid", x1: x(t), x2: x(t), y1: topW - 4, y2: axis }));
+    svg.append(el("text", { class: "muted", x: x(t), y: axis + 16, "text-anchor": t ? "middle" : "start", text: `${t}초` }));
+  }
+  svg.append(el("text", { x: L, y: 12, "font-weight": 700, text: `Whisper: 창 ${starts.length}개, 위에서부터 차례대로` }));
+  starts.forEach((start, i) => {
+    const y = topW + i * rowH, next = starts[i + 1] ?? total;
+    const end = Math.min(start + data.whisper_window_s, total);
+    const g = el("g");
+    // solid: text kept from this window; outline: read now and read again by the next window
+    g.append(el("rect", { x: x(start), y, width: Math.max(x(next) - x(start), 2), height: barH, rx: 2, fill: "var(--whisper)" }));
+    if (end > next) g.append(el("rect", { x: x(next), y, width: x(end) - x(next), height: barH, rx: 2, fill: "var(--whisper)", "fill-opacity": 0.18, stroke: "var(--whisper)", "stroke-dasharray": "4 3" }));
+    const left = x(start) > W / 2;
+    g.append(el("text", { x: left ? x(start) - 6 : x(end) + 6, y: y + 12, "text-anchor": left ? "end" : "start", text: `${i + 1}` }));
+    hover(g, `창 ${i + 1}\n${start.toFixed(1)}초부터 ${end.toFixed(1)}초까지 읽음`);
+    svg.append(g);
+  });
+  svg.append(el("text", { x: L, y: topC - 12, "font-weight": 700, text: `Transcribe 2: ${lengths.length}조각을 동시에` }));
+  let from = 0;
+  lengths.forEach((length, i) => {
+    const g = el("g");
+    g.append(el("rect", { x: x(from) + 1, y: topC, width: Math.max(x(from + length) - x(from) - 2, 2), height: barH, rx: 2, fill: "var(--cohere)" }));
+    g.append(el("text", { x: (x(from) + x(from + length)) / 2, y: topC + 12, "text-anchor": "middle", style: "fill: var(--bg); stroke: none", text: `${i + 1}` }));
+    hover(g, `조각 ${i + 1}\n길이 ${length.toFixed(1)}초`);
+    svg.append(g);
+    from += length;
+  });
+  host.replaceChildren(svg);
+}
+
 /* Say so when a table continues off screen. */
 function scrollHints() {
   document.querySelectorAll(".scroll").forEach(box => {
@@ -418,6 +456,7 @@ fetch("data.json", { cache: "no-cache" }).then(r => r.json()).then(D => {
   const drawCost = chooser($("cost-rules"), $("c-cost"), S, COSTS);
   function draw() {
     barCharts();
+    chunkDiagram($("d-chunks"), D.chunks);
     stacked($("c-stack"), D.categories);
     drawSpeed();
     drawCost();

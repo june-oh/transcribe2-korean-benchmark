@@ -172,15 +172,13 @@ tr.primary td, tr.primary th { background: var(--panel); }
 .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0 32px; }
 .chunks { margin: 24px 0 8px; padding: 16px; background: var(--panel); border-radius: 12px; }
 .chunks figcaption { font-weight: 700; font-size: 14px; margin-bottom: 12px; }
-.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
-.flow b { width: 104px; }
-.flow span { padding: 4px 12px; border-radius: 8px; border: 2px solid; background: var(--bg); }
-.flow span.whisper { border-color: var(--whisper); }
-.flow span.cohere { border-color: var(--cohere); }
-.flow .stack { display: grid; gap: 4px; padding: 0; border: 0; background: none; }
-.flow em { font-style: normal; color: var(--ink-2); }
-pre { overflow-x: auto; background: var(--panel); border-radius: 8px; padding: 12px 16px; font-size: 13px; line-height: 1.6; margin: 8px 0; }
-code { font-family: var(--font-code); }
+.chunks svg text { stroke: none; }
+.chunks .legend { margin-top: 0; }
+.swatch.again { border: 1px dashed var(--whisper); background: var(--bg); }
+.codes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+td code { background: var(--panel); border-radius: 4px; padding: 0 4px; font-size: 13px; }
+code, pre { font-family: var(--font-code); }
+[data-astryx-theme] { --font-family-code: var(--font-code); }
 .sample { margin: 12px 0; padding: 8px 16px; background: var(--panel); border-radius: 8px; }
 .sample b { display: block; font-size: 13px; color: var(--ink-2); }
 .features th, .features td { text-align: left; }

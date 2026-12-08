@@ -82,3 +82,7 @@ hallmark sloplint(정적 검사)와 impeccable detect 통과. sloplint의 렌더
 ## 7차 수정 (다른 벤치마크 사이트 참고)
 
 kocer 점수와 괄호 직접 집계 추가, 오류 유형 누적 막대, 채점 방식별 순위(범위), 정규화 단계 표, 0에서 시작하는 정확도-속도 산점도.
+
+## 8차 수정 (사용자 지적)
+
+긴 파일 처리 그림을 실제 분할 위치로 다시 그림(Whisper 창 9개 순차, Transcribe 2 6조각 동시). 호출 코드는 Astryx CodeBlock으로, 실행해 확인한 코드만 실음.

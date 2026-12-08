@@ -43,6 +43,8 @@ cd ui && npm ci && npm run build && cd ..
 | `scripts/kocer_check.py` | [kocer](https://pypi.org/project/kocer/) 0.5.3으로 다시 채점 (별도 환경, 파일 머리의 설명 참고) |
 | `scripts/count_gloss.py` | 정답의 괄호를 세고, 읽은 것만 남겨 채점 |
 | `scripts/feature_check.py` | 부가 기능을 한 발화로 호출 |
+| `scripts/chunk_layout.py` | 3분 파일이 실제로 잘리는 위치 추출 |
+| `scripts/run_snippets.py` | 페이지에 실은 코드(`ui/snippets.json`)를 실행해 확인 |
 | `scripts/score.py` | 점수, 신뢰구간, 오류 분류 |
 | `results/SCHEMA.md` | 결과 파일의 필드 설명 |
 | `results/design-audit.md` | 화면 감사에서 지우고 고친 항목 |

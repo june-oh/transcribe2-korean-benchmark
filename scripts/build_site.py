@@ -49,7 +49,10 @@ def main():
     } for m in MODELS}
     kocer = json.loads((ROOT / "results/kocer.json").read_text(encoding="utf-8"))
     gloss = json.loads((ROOT / "results/gloss_count.json").read_text(encoding="utf-8"))
+    chunks = json.loads((ROOT / "results/chunks.json").read_text(encoding="utf-8"))
+    chunks.pop("whisper_segments", None)
     data = {
+        "chunks": chunks,
         "style": style,
         "summary": {row["model"]: row for row in stats["summary"]},
         "ranks": stats["ranks"],
@@ -82,7 +85,7 @@ def main():
             out.write((d / "predictions.jsonl").read_text(encoding="utf-8"))
     runs = [json.loads((d / "run.json").read_text(encoding="utf-8")) for d in sorted(RAW.iterdir())]
     (files / "runs.json").write_text(json.dumps(runs, ensure_ascii=False, indent=1), encoding="utf-8")
-    for name in ["features.json", "kocer.json", "kocer_utterance.csv", "gloss_count.json"]:
+    for name in ["features.json", "chunks.json", "kocer.json", "kocer_utterance.csv", "gloss_count.json"]:
         shutil.copy(ROOT / "results" / name, files / name)
     stamp_assets()
     print("utterances", len(utts), "runs", len(runs))
