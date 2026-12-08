@@ -207,34 +207,63 @@ function stacked(host, cats) {
   host.replaceChildren(svg);
 }
 
-/* CER against speed, both axes from zero. */
-const SPEEDS = [["rtfx_b1", "GPU, 한 건씩"], ["rtfx_b16", "GPU, 16건씩"], ["cpu_rtfx", "CPU, 한 건씩"]];
-let speedKey = "rtfx_b1";
-function tradeoff(host, S) {
+/* CER against one cost, both axes from zero. cost: {key, label, scale, digits} */
+const SPEEDS = [
+  { key: "rtfx_b1", label: "GPU, 한 건씩", axis: "속도 RTFx" },
+  { key: "rtfx_b16", label: "GPU, 16건씩", axis: "속도 RTFx" },
+  { key: "cpu_rtfx", label: "CPU, 한 건씩", axis: "속도 RTFx" },
+];
+const COSTS = [
+  { key: "vram_peak_b1_mb", label: "GPU 메모리, 한 건씩", axis: "GPU 메모리 GB", scale: 1024 },
+  { key: "vram_peak_b16_mb", label: "GPU 메모리, 16건씩", axis: "GPU 메모리 GB", scale: 1024 },
+  { key: "ram_peak_cpu_mb", label: "CPU RAM", axis: "CPU RAM GB", scale: 1024 },
+  { key: "weights_bytes", label: "가중치 크기", axis: "가중치 GB", scale: 1e9 },
+  { key: "wh_per_audio_hour_b1", label: "전력량", axis: "Wh / 음성 1시간" },
+];
+function tradeoff(host, S, { key, axis, scale = 1 }) {
   const W = Math.max(host.clientWidth, 280), H = 300, L = 36, B = 36, T = 16, R = 16;
-  const xmax = niceMax(Math.max(...MODELS.map(m => S[m][speedKey])) * 1.2);
+  const value = m => S[m][key] / scale;
+  const xmax = niceMax(Math.max(...MODELS.map(value)) * 1.2);
   const ymax = niceMax(Math.max(...MODELS.map(m => S[m].cer_noparen * 100)) * 1.1);
   const x = v => L + (v / xmax) * (W - L - R), y = v => T + (1 - v / ymax) * (H - T - B);
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "CER과 처리 속도" });
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `CER과 ${axis}` });
   for (let i = 0; i <= 4; i++) {
     const vx = (xmax / 4) * i, vy = (ymax / 4) * i;
     svg.append(el("line", { class: i ? "grid" : "zero", x1: x(vx), x2: x(vx), y1: T, y2: H - B }));
     svg.append(el("line", { class: i ? "grid" : "zero", x1: L, x2: W - R, y1: y(vy), y2: y(vy) }));
-    svg.append(el("text", { class: "muted", x: x(vx), y: H - B + 16, "text-anchor": "middle", text: `${+vx.toFixed(1)}` }));
+    svg.append(el("text", { class: "muted", x: x(vx), y: H - B + 16, "text-anchor": "middle", text: `${+vx.toFixed(2)}` }));
     svg.append(el("text", { class: "muted", x: L - 6, y: y(vy) + 4, "text-anchor": "end", text: `${+vy.toFixed(2)}` }));
   }
-  svg.append(el("text", { class: "muted", x: W - R, y: H - 4, "text-anchor": "end", text: "속도 RTFx" }));
+  svg.append(el("text", { class: "muted", x: W - R, y: H - 4, "text-anchor": "end", text: axis }));
   svg.append(el("text", { class: "muted", x: 0, y: 10, text: "CER %" }));
   MODELS.forEach(m => {
-    const px = x(S[m][speedKey]), py = y(S[m].cer_noparen * 100), flip = px > W * 0.7;
+    const px = x(value(m)), py = y(S[m].cer_noparen * 100), flip = px > W * 0.7;
     const g = el("g");
     g.append(el("circle", { cx: px, cy: py, r: 12, fill: "transparent" }));
     g.append(el("circle", { cx: px, cy: py, r: 6, fill: color(m), stroke: "var(--bg)", "stroke-width": 2 }));
     g.append(el("text", { x: px + (flip ? -10 : 10), y: py - 6, "text-anchor": flip ? "end" : "start", text: SHORT[m] }));
-    hover(g, `${NAME[m]}\nCER ${pct(S[m].cer_noparen)}%\nRTFx ${S[m][speedKey].toFixed(1)}`);
+    hover(g, `${NAME[m]}
+CER ${pct(S[m].cer_noparen)}%
+${axis} ${value(m).toFixed(1)}`);
     svg.append(g);
   });
   host.replaceChildren(svg);
+}
+
+/* Buttons that pick which cost the scatter shows; returns a redraw function. */
+function chooser(buttons, host, S, options) {
+  let current = options[0];
+  const draw = () => tradeoff(host, S, current);
+  options.forEach(option => {
+    const button = el("button", { type: "button", "aria-pressed": option === current, text: option.label });
+    button.addEventListener("click", () => {
+      current = option;
+      buttons.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === button));
+      draw();
+    });
+    buttons.append(button);
+  });
+  return draw;
 }
 
 /* Say so when a table continues off screen. */
@@ -387,19 +416,13 @@ fetch("data.json").then(r => r.json()).then(D => {
     { label: "clean에서 달라짐", values: MODELS.map(m => S[m].n_changed_clean), fmt: int },
   ], "항목");
 
-  SPEEDS.forEach(([key, label]) => {
-    const button = el("button", { type: "button", "aria-pressed": key === speedKey, text: label });
-    button.addEventListener("click", () => {
-      speedKey = key;
-      $("trade-rules").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === button));
-      tradeoff($("c-trade"), S);
-    });
-    $("trade-rules").append(button);
-  });
+  const drawSpeed = chooser($("trade-rules"), $("c-trade"), S, SPEEDS);
+  const drawCost = chooser($("cost-rules"), $("c-cost"), S, COSTS);
   function draw() {
     barCharts();
     stacked($("c-stack"), D.categories);
-    tradeoff($("c-trade"), S);
+    drawSpeed();
+    drawCost();
     const total = key => Math.round(S.whisper_v3[key] * S.whisper_v3.n_ref_chars) -
       Math.round(S.cohere2b[key] * S.cohere2b.n_ref_chars);
     const gap = total("cer_noparen"), rest = total("cer_numnorm");
