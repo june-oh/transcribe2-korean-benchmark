@@ -70,9 +70,9 @@ body {
 
 .toc { margin-top: 24px; border-block: 1px solid var(--rule); padding-block: 16px; }
 .toc h2 { font-family: var(--font-body); font-size: 15px; margin: 0 0 8px; }
-.toc ul.main { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 15px; font-weight: 600; }
+.toc ul.main { font-size: 15px; font-weight: 600; }
 .toc details { margin: 8px 0 0; }
-.toc details > ul { columns: 2 260px; column-gap: 32px; margin-top: 8px; }
+.toc details > ul { margin-top: 8px; }
 .fab .more { margin: 4px 0 0; border-top: 1px solid var(--rule); padding-top: 8px; }
 .fab .more summary { background: none; color: var(--link); border-radius: 0; padding: 0; font-weight: 400; box-shadow: none; }
 nav ul { list-style: none; margin: 0; padding: 0; font-size: 14px; }
