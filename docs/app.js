@@ -220,7 +220,7 @@ function explorer(D) {
     $("count").textContent = `${list.length}개 중 ${Math.min(state.shown, list.length)}개 표시`;
     host.replaceChildren(...list.slice(0, state.shown).map(u => {
       const box = el("div", { class: "utt" });
-      box.append(el("audio", { controls: "", preload: "none", src: `audio/${u.id}.mp3` }));
+      box.append(el("audio", { controls: "", preload: "none", src: `audio/${u.id}.mp3`, "aria-label": `음성: ${u.ref}` }));
       box.append(el("div", { class: "line" }, el("b", { text: "정답" }), el("div", { text: u.ref })));
       MODELS.forEach(m => {
         const name = el("b", {}, el("span", { class: "key", style: `background:${color(m)}` }), NAME[m],
@@ -239,7 +239,7 @@ function explorer(D) {
 
 /* ---------- page ---------- */
 const RULES = {
-  cer_noparen: ["CER", "이 페이지의 주 지표입니다. 정답의 (Bishkek) 같은 괄호 속 영문 병기, 문장부호, 띄어쓰기를 뺀 음절 단위 오류율입니다."],
+  cer_noparen: ["CER", "이 페이지의 주 지표입니다. 음절 단위 오류율이며 정답의 (Bishkek) 같은 괄호 속 영문 병기와 문장부호, 띄어쓰기는 빼고 셉니다."],
   cer_nospace: ["병기 포함 CER", "괄호 속 영문까지 받아 적어야 맞는 것으로 셉니다. 읽지 않았을 가능성이 큰 글자라 모든 모델의 값이 크게 올라갑니다."],
   cer_whisper: ["Whisper 정규화 CER", "Whisper의 BasicTextNormalizer를 쓴 뒤 띄어쓰기를 뺐습니다. 시험한 방식 중 발표값에 가장 가까웠지만 정확히 일치하지는 않습니다."],
   cer_plain: ["숫자·영어 없는 문장", "정답에 아라비아 숫자와 알파벳이 없는 257발화만 셌습니다. 표기 방식의 영향을 덜 받는 비교입니다."],
@@ -328,7 +328,6 @@ fetch("data.json").then(r => r.json()).then(D => {
   function speed() {
     scatter($("c-scatter"), S);
     const panels = [
-      ["GPU 속도, batch 1 (RTFx, 길수록 빠름)", "rtfx_b1", v => v.toFixed(0)],
       ["GPU 속도, batch 16 (RTFx, 길수록 빠름)", "rtfx_b16", v => v.toFixed(0)],
       ["GPU 메모리, batch 1 (GB)", "vram_peak_b1_mb", v => (v / 1024).toFixed(1), 1024],
       ["GPU 메모리, batch 16 (GB)", "vram_peak_b16_mb", v => (v / 1024).toFixed(1), 1024],

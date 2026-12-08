@@ -11,22 +11,22 @@
 </head>
 <body>
 <header>
-  <h1>Cohere Transcribe 2는 한국어에서 Whisper보다 나은가</h1>
+  <h1>FLEURS 한국어로 비교한 Cohere Transcribe 2와 Whisper</h1>
   <p class="sub">FLEURS 한국어 test 382발화(80분, 낭독)를 RTX 4090과 i7-14700K에서 직접 돌렸습니다. 2026년 12월 9일 측정.</p>
   <ul class="answer">
-    <li>2B는 Whisper large-v3보다 정확합니다. 글자 오류율(CER)은 1.63% 대 2.50%이고 숫자·영어가 없는 문장에서도 1.07% 대 1.51%입니다.</li>
-    <li>Nano가 turbo보다 앞서는 부분은 숫자·영어 표기에 몰려 있습니다. 전체는 2.30% 대 2.93%지만 숫자·영어가 없는 문장에서는 1.63% 대 1.56%로 차이가 없습니다.</li>
-    <li>2B와 large-v3의 차이는 조사에서 나지 않습니다. 두 모델의 오류 차이 약 150글자 가운데 조사·어미는 9글자입니다. 단어가 59글자, 숫자 표기가 68글자인데 숫자 쪽은 대부분 ‘30’을 ‘삼십’으로 적은 것 같은 표기 차이입니다.</li>
-    <li>CPU에서는 Nano가 가장 빠릅니다. 3분 녹음에 Nano 6초, 2B 19초, turbo 38초, large-v3 67초가 걸렸습니다. GPU에서는 짧은 발화를 한 건씩 처리할 때 turbo가, 3분 녹음을 통째로 처리할 때 Nano가 가장 빠릅니다.</li>
+    <li>글자 오류율(CER)은 2B가 1.63%, Whisper large-v3가 2.50%로 2B가 더 정확합니다. 숫자·영어가 없는 문장에서도 2B는 1.07%로 large-v3의 1.51%보다 낮습니다.</li>
+    <li>Nano가 turbo보다 앞서는 부분은 숫자·영어 표기에 몰려 있습니다. 전체 CER은 Nano 2.30%, turbo 2.93%인데 숫자·영어가 없는 문장만 보면 1.63%와 1.56%로 거의 같습니다.</li>
+    <li>2B와 large-v3의 오류 차이 약 150글자 가운데 숫자 표기가 68글자, 단어가 59글자이고 조사·어미는 9글자라 차이가 조사에서 나지는 않습니다. 숫자 쪽은 대부분 ‘30’을 ‘삼십’으로 적은 것 같은 표기 차이입니다.</li>
+    <li>3분 녹음 기준 CPU 처리 시간은 Nano 6초, 2B 19초, turbo 38초, large-v3 67초로 Nano가 가장 짧습니다. GPU에서는 짧은 발화를 한 건씩 처리하면 turbo가, 3분 녹음을 통째로 처리하면 Nano가 가장 빠릅니다.</li>
   </ul>
 </header>
 <main>
-  <h2>한눈에 보기</h2>
+  <h2>요약 표</h2>
   <p class="note">CER은 낮을수록, 속도는 높을수록, 메모리와 시간은 낮을수록 좋습니다. 열마다 가장 좋은 값을 굵게 표시했습니다.</p>
   <div class="scroll" id="t-summary"></div>
 
   <h2>정확도</h2>
-  <p>아래 표의 ‘자모’는 자모 단위 오류율, ‘문장’은 한 글자라도 틀린 발화의 비율입니다. 채점 방식에 따라 수치는 크게 달라지지만 2B는 어느 방식에서도 가장 낮습니다. 버튼으로 바꿔 볼 수 있습니다. Cohere 발표값은 ‘Whisper 정규화 CER’에 ▼로 표시했습니다. 이 방식으로 재면 Cohere 모델은 발표값보다 낮거나 비슷하고(2.28 → 1.98, 2.67 → 2.60), Whisper 모델은 높게 나옵니다(2.69 → 2.92, 2.68 → 3.34).</p>
+  <p>2B는 어느 채점 방식에서도 가장 낮습니다. 수치 자체는 방식에 따라 크게 달라지며 버튼으로 바꿔 볼 수 있습니다. Cohere 발표값은 ‘Whisper 정규화 CER’에 ▼로 표시했습니다. 이 방식으로 재면 Cohere 모델은 발표값보다 낮거나 비슷하고(2.28 → 1.98, 2.67 → 2.60), Whisper 모델은 높게 나옵니다(2.69 → 2.92, 2.68 → 3.34).</p>
   <div class="controls" id="rules" role="group" aria-label="채점 방식"></div>
   <p class="note" id="rule-note"></p>
   <div class="legend">
@@ -37,22 +37,23 @@
   </div>
   <div id="c-cer"></div>
   <div class="scroll" id="t-rules"></div>
+  <p class="note">‘자모’는 자모 단위 오류율, ‘문장’은 한 글자라도 틀린 발화의 비율입니다.</p>
 
-  <h3>두 모델의 차이는 우연인가</h3>
+  <h3>두 모델 차이의 신뢰구간</h3>
   <p>CER 차이를 %p로 그렸습니다. 선이 0에 걸치면 이 데이터만으로는 우열을 말하기 어렵습니다. 같은 문장을 여러 사람이 읽었기 때문에 문장 270개를 단위로 10,000번 다시 뽑았습니다.</p>
   <h3>전체 382발화</h3>
   <div id="c-pairs"></div>
   <h3>숫자·영어가 없는 257발화</h3>
   <div id="c-pairs-plain"></div>
-  <div class="scroll" id="t-pairs"></div>
+  <details><summary>차이와 구간을 표로 보기</summary><div class="scroll" id="t-pairs"></div></details>
 
-  <h2>어디서 틀리나</h2>
-  <p>2B와 large-v3의 차이는 숫자 표기와 단어에서 납니다. 숫자 오류는 대부분 정답의 ‘30’을 ‘삼십’으로 적은 것 같은 표기 차이라, 잘못 알아들었다고 보기 어렵습니다. 가장 많은 ‘괄호 속 영문 병기’는 네 모델이 거의 같고, 주 지표에서는 뺐습니다.</p>
-  <p class="note">띄어쓰기와 문장부호를 뺀 글자 오류를 자동으로 분류했습니다. 여기서는 괄호 속 영문 병기도 따로 셉니다. 조사·어미는 형태소 분석기(Kiwi)의 품사로 가렸습니다. 자동 분류라 경계가 애매한 경우가 있습니다.</p>
+  <h2>오류 유형</h2>
+  <p>2B와 large-v3는 숫자 표기와 단어에서 가장 크게 갈립니다. 가장 많은 ‘괄호 속 영문 병기’는 네 모델이 거의 같고 주 지표에서는 뺐습니다.</p>
+  <p class="note">띄어쓰기와 문장부호를 뺀 글자 오류를 자동으로 분류했습니다. 여기서는 괄호 속 영문 병기도 따로 셉니다. 조사·어미는 형태소 분석기(Kiwi)의 품사로 가렸는데 자동 분류라 경계가 애매한 경우가 있습니다.</p>
   <div class="panels" id="c-cats"></div>
-  <div class="scroll" id="t-cats"></div>
+  <details><summary>오류 글자 수를 표로 보기</summary><div class="scroll" id="t-cats"></div></details>
 
-  <h2>직접 들어 보기</h2>
+  <h2>발화별 출력 듣기</h2>
   <p>정답과 네 모델의 출력입니다. 색칠한 글자는 정답과 다른 곳이고, ‸ 표시는 글자가 빠진 곳입니다. 띄어쓰기, 문장부호, 괄호 속 영문은 비교하지 않았습니다. 모델 간 차이가 큰 발화부터 나옵니다.</p>
   <div class="controls">
     <select id="filter" aria-label="발화 고르기"></select>
@@ -63,16 +64,15 @@
   <div class="controls"><button type="button" id="more">20개 더 보기</button></div>
 
   <h2>속도와 자원</h2>
-  <p>속도 순위는 돌리는 방식에 따라 바뀝니다. GPU에서 짧은 발화를 한 건씩 처리하면 turbo, 16건씩 묶으면 Nano와 turbo가 비슷합니다. 3분 녹음은 GPU에서도 Nano가 가장 빠르고 CPU에서는 Nano가 크게 앞섭니다. Cohere가 발표한 속도는 vLLM 서빙 기준이라 여기서는 확인하지 않았습니다.</p>
+  <p>처리 속도 순위는 돌리는 방식에 따라 바뀝니다. Cohere가 발표한 속도는 vLLM 서빙 기준이라 여기서는 확인하지 않았습니다.</p>
   <div id="c-scatter"></div>
   <div class="panels" id="c-speed"></div>
   <div class="scroll" id="t-speed"></div>
-  <p class="note">GPU 속도는 3회 측정의 중앙값입니다. CPU 속도는 고정한 50발화를 8스레드 float32로 1회 잰 값입니다. 전력량은 화면 출력과 함께 쓰는 GPU에서 잰 대략값입니다. Nano의 3분 녹음은 28스레드로 늘려도 4.9초였습니다. 속도는 transformers 기준이며 vLLM, faster-whisper 같은 전용 런타임을 쓰면 달라집니다.</p>
+  <p class="note">GPU 속도는 3회 측정의 중앙값이고 CPU 속도는 고정한 50발화를 8스레드 float32로 1회 잰 값입니다. 전력량은 화면 출력과 함께 쓰는 GPU에서 잰 대략값입니다. Nano의 3분 녹음은 28스레드로 늘려도 4.9초였습니다. 속도는 transformers 기준이며 vLLM, faster-whisper 같은 전용 런타임을 쓰면 달라집니다.</p>
 
   <h2>출력 안정성과 부가 기능</h2>
   <ul>
     <li>16건씩 묶어 처리하면 일부 발화의 출력이 한 건씩 처리할 때와 달라집니다(모델에 따라 5~31발화).</li>
-    <li>언어를 지정하지 않고 자동 감지해도 Cohere 모델의 CER은 거의 같았습니다.</li>
     <li>clean 모드로 바뀐 발화는 4~5개뿐입니다. 낭독에는 군말이 거의 없어 군말 제거 성능은 이 데이터로 평가할 수 없습니다.</li>
   </ul>
   <div class="scroll" id="t-stability"></div>
@@ -90,7 +90,7 @@
     <dt>3분 녹음</dt><dd>FLEURS 발화를 0.5초 간격으로 이어 붙였습니다. Whisper는 순차 long-form, Cohere는 35초 자동 분할을 씁니다.</dd>
   </dl>
 
-  <h2>이 결과로 말할 수 없는 것</h2>
+  <h2>한계</h2>
   <ul>
     <li>대화, 회의, 통화, 잡음 환경의 성능. FLEURS는 한 사람이 문장을 읽은 녹음입니다.</li>
     <li>발표값의 정확한 재현. Cohere의 정규화 규칙은 모델 카드에 없었습니다.</li>

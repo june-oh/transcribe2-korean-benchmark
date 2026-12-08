@@ -34,6 +34,7 @@ bash scripts/run_all.sh               # 측정
 | `scripts/textnorm.py` | 정규화와 지표 (`test_textnorm.py`로 확인) |
 | `scripts/score.py` | 점수, 신뢰구간, 오류 분류 |
 | `results/SCHEMA.md` | 결과 파일의 필드 설명 |
+| `results/design-audit.md` | 화면 감사에서 지우고 고친 항목 |
 | `results/raw/` | 실행별 모델 출력 원문과 설정 |
 | `docs/` | GitHub Pages 사이트 |
 

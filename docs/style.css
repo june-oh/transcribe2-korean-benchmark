@@ -64,6 +64,9 @@ svg .zero { stroke: var(--rule-strong); stroke-width: 1; }
 dl { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; font-size: 14px; }
 dt { font-weight: 600; }
 dd { margin: 0; }
+details { margin: 12px 0; font-size: 14px; }
+summary { cursor: pointer; color: var(--ink-2); }
+summary:focus-visible { outline: 2px solid var(--cohere); outline-offset: 2px; }
 footer { padding: 48px 20px 64px; font-size: 13px; color: var(--ink-2); }
 @media (max-width: 560px) {
   h1 { font-size: 24px; }
